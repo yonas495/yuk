@@ -90,10 +90,9 @@
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-[110] w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
 
-    <!-- ================= TOP HEADER (NO VISIBLE ADMIN BUTTON) ================= -->
+    <!-- ================= TOP HEADER ================= -->
     <header id="app-header" class="hidden sticky top-0 z-40 bg-tokyo-card/95 backdrop-blur-md border-b border-white/10 px-3 py-2.5 shadow-lg">
         <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
-            <!-- Brand Logo -->
             <div class="flex items-center gap-2">
                 <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-tokyo-red to-tokyo-darkred flex items-center justify-center font-black text-base tracking-tighter shadow-md shadow-tokyo-red/30 border border-white/20">
                     TB
@@ -106,7 +105,6 @@
                 </div>
             </div>
 
-            <!-- Right Controls: Balance | Language | Sound -->
             <div class="flex items-center gap-1.5">
                 <button onclick="openWalletModal('deposit')" class="flex items-center gap-1.5 bg-tokyo-surface hover:bg-neutral-800 border border-tokyo-red/60 px-2.5 py-1.5 rounded-full active:scale-95 transition">
                     <span class="w-2 h-2 rounded-full bg-tokyo-red animate-pulse"></span>
@@ -129,9 +127,7 @@
     <!-- ================= MAIN VIEWPORT ================= -->
     <main class="flex-1 w-full max-w-lg mx-auto px-3 pt-4 pb-24">
 
-        <!-- ========================================================= -->
-        <!-- SCREEN 0: REGISTRATION & LOGIN (UNIQUE PHONE CHECK)       -->
-        <!-- ========================================================= -->
+        <!-- SCREEN 0: REGISTRATION & LOGIN -->
         <section id="screen-auth" class="min-h-[85vh] flex flex-col justify-center animate-pop-in">
             <div class="bg-tokyo-card border border-white/15 rounded-3xl p-6 shadow-2xl space-y-5 relative overflow-hidden">
                 <div class="flex justify-end">
@@ -140,7 +136,6 @@
                     </button>
                 </div>
 
-                <!-- Brand Logo -->
                 <div class="text-center space-y-2">
                     <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-tokyo-red to-tokyo-darkred flex items-center justify-center font-black text-2xl text-white shadow-[0_0_25px_rgba(225,29,72,0.5)] border-2 border-white/20">
                         TB
@@ -149,7 +144,6 @@
                     <p data-i18n="authSubtitle" class="text-xs text-gray-400">ይመዝገቡ ወይም በስልክ ቁጥርዎ ይግቡ</p>
                 </div>
 
-                <!-- Auth Tabs: Register vs Login -->
                 <div class="grid grid-cols-2 gap-1.5 bg-tokyo-bg p-1 rounded-2xl border border-white/10">
                     <button id="auth-tab-register" onclick="switchAuthTab('register')" class="py-2.5 rounded-xl bg-tokyo-red text-white font-black text-xs transition">
                         <span data-i18n="tabRegister">ምዝገባ (Register)</span>
@@ -159,7 +153,6 @@
                     </button>
                 </div>
 
-                <!-- Register Form -->
                 <form id="form-register" onsubmit="handleRegister(event)" class="space-y-3.5">
                     <div>
                         <label data-i18n="labelFullName" class="text-xs font-bold text-gray-300 block mb-1">ሙሉ ስም (Full Name)</label>
@@ -179,7 +172,6 @@
                     </button>
                 </form>
 
-                <!-- Login Form -->
                 <form id="form-login" onsubmit="handleLogin(event)" class="hidden space-y-3.5">
                     <div>
                         <label data-i18n="labelPhone" class="text-xs font-bold text-gray-300 block mb-1">ስልክ ቁጥር (Phone Number)</label>
@@ -192,11 +184,8 @@
             </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- SCREEN 1: HOME DASHBOARD                                  -->
-        <!-- ========================================================= -->
+        <!-- SCREEN 1: HOME DASHBOARD -->
         <section id="screen-home" class="hidden space-y-4 animate-pop-in">
-            <!-- Player Profile Bar -->
             <div class="bg-tokyo-card border border-white/15 rounded-2xl p-3 flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <div id="home-avatar" class="w-10 h-10 rounded-full bg-tokyo-red text-white font-black text-base flex items-center justify-center border border-white/20">P</div>
@@ -210,14 +199,12 @@
                 </button>
             </div>
 
-            <!-- Main Balance Card -->
             <div class="bg-tokyo-card border border-white/15 rounded-3xl p-6 text-center space-y-5 shadow-2xl">
                 <div>
                     <p data-i18n="yourBalance" class="text-xs font-bold text-gray-400 uppercase tracking-wider">ያለዎት ባላንስ (YOUR BALANCE)</p>
                     <p class="text-4xl font-black text-white mt-1"><span id="home-balance">10.00</span> <span class="text-lg text-tokyo-red">Birr</span></p>
                 </div>
 
-                <!-- 3-Step Mini Guide -->
                 <div class="grid grid-cols-3 gap-2 text-center">
                     <div class="bg-tokyo-bg border border-white/10 rounded-2xl p-2.5">
                         <span class="text-lg block mb-1">💵</span>
@@ -239,9 +226,7 @@
             </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- SCREEN 2: SELECT BET ROOMS                                -->
-        <!-- ========================================================= -->
+        <!-- SCREEN 2: SELECT BET ROOMS -->
         <section id="screen-bet-select" class="hidden space-y-4 animate-pop-in">
             <div class="flex items-center justify-between">
                 <button onclick="navigateTo('home')" class="px-3 py-2 rounded-xl bg-tokyo-card border border-white/15 text-xs font-black text-white">
@@ -253,11 +238,8 @@
             <div id="bet-rooms-container" class="space-y-3"></div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- SCREEN 3: 1–200 CARTELA LOBBY                             -->
-        <!-- ========================================================= -->
+        <!-- SCREEN 3: 1–200 CARTELA LOBBY -->
         <section id="screen-lobby" class="hidden space-y-3 animate-pop-in">
-            <!-- Top Strip: Back | Timer | Stake | Auto-Mark -->
             <div class="bg-tokyo-card border border-white/15 rounded-2xl p-2 flex items-center justify-between gap-1.5">
                 <button onclick="navigateTo('bet-select')" class="px-2.5 py-1.5 rounded-xl bg-tokyo-surface border border-white/15 text-xs font-black text-white">
                     ←
@@ -274,26 +256,20 @@
                 </label>
             </div>
 
-            <!-- Active Coffee/Beer Bonuses Badge Bar (Only shown if set by admin) -->
             <div id="lobby-bonus-badges" class="hidden flex items-center justify-center gap-2 pt-1 flex-wrap"></div>
 
-            <!-- Selection Counter -->
             <div class="flex items-center justify-between px-1 text-xs">
                 <span class="font-bold text-gray-300" data-i18n="pickUpToTwo">እስከ 2 ካርቴላ ይምረጡ (1–200)</span>
                 <span id="lobby-selected-info" class="font-black text-tokyo-red">0 / 2</span>
             </div>
 
-            <!-- 1-200 Cartela Grid -->
             <div class="bg-tokyo-card border border-white/10 rounded-2xl p-2 max-h-[50vh] overflow-y-auto">
                 <div id="lobby-cards-grid" class="grid grid-cols-10 gap-1"></div>
             </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- SCREEN 4: SPLIT-SCREEN ACTIVE ARENA                       -->
-        <!-- ========================================================= -->
+        <!-- SCREEN 4: SPLIT-SCREEN ACTIVE ARENA -->
         <section id="screen-arena" class="hidden space-y-2.5 animate-pop-in">
-            <!-- Prominent Arena Header: ደራሽ + Called + Last # -->
             <div class="bg-white text-black rounded-2xl px-3 py-2 grid grid-cols-3 text-center border-2 border-tokyo-red shadow-lg">
                 <div>
                     <span class="text-[9px] font-extrabold text-gray-500 uppercase block" data-i18n="derashShort">ደራሽ (PRIZE)</span>
@@ -309,12 +285,9 @@
                 </div>
             </div>
 
-            <!-- Extra Bonuses Strip (OUTSIDE of ደራሽ math) -->
             <div id="arena-bonus-strip" class="hidden flex items-center justify-center gap-2 flex-wrap"></div>
 
-            <!-- Split Screen: Left 1-75 Master Board | Right Last 4 + Player Card(s) -->
             <div class="grid grid-cols-12 gap-2 items-start">
-                <!-- Left: 1-75 Master Board -->
                 <div class="col-span-5 bg-tokyo-card border border-white/15 rounded-2xl p-1.5">
                     <div class="grid grid-cols-5 gap-0.5 mb-1 text-center font-black text-[10px]">
                         <div class="bg-tokyo-red text-white py-0.5 rounded">B</div>
@@ -326,7 +299,6 @@
                     <div id="arena-master-board" class="grid grid-cols-5 gap-0.5 text-[10px]"></div>
                 </div>
 
-                <!-- Right: Last 4 Called + Player Cards -->
                 <div class="col-span-7 space-y-2">
                     <div class="bg-tokyo-card border border-white/15 rounded-2xl p-2 text-center">
                         <div class="flex items-center justify-between mb-1 px-1">
@@ -341,9 +313,7 @@
             </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- SCREEN 5: P2P TRANSFER                                    -->
-        <!-- ========================================================= -->
+        <!-- SCREEN 5: P2P TRANSFER -->
         <section id="screen-transfer" class="hidden space-y-4 animate-pop-in">
             <div class="flex items-center justify-between">
                 <button onclick="navigateTo('home')" class="px-3 py-2 rounded-xl bg-tokyo-card border border-white/15 text-xs font-black text-white">←</button>
@@ -364,9 +334,7 @@
             </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- SCREEN 6: LEADERBOARD                                     -->
-        <!-- ========================================================= -->
+        <!-- SCREEN 6: LEADERBOARD -->
         <section id="screen-leaders" class="hidden space-y-4 animate-pop-in">
             <div class="flex items-center justify-between">
                 <button onclick="navigateTo('home')" class="px-3 py-2 rounded-xl bg-tokyo-card border border-white/15 text-xs font-black text-white">←</button>
@@ -379,8 +347,6 @@
     </main>
 
     <!-- ================= BOTTOM NAVIGATION BARS ================= -->
-
-    <!-- Home 5-Icon Bottom Nav -->
     <nav id="nav-home" class="hidden fixed bottom-0 inset-x-0 z-30 bg-tokyo-card/95 backdrop-blur-md border-t border-white/10 px-2 py-2">
         <div class="max-w-lg mx-auto grid grid-cols-5 gap-1 text-center">
             <button onclick="openWalletModal('withdraw')" class="py-1 rounded-xl hover:bg-tokyo-surface">
@@ -406,7 +372,6 @@
         </div>
     </nav>
 
-    <!-- Lobby Action Bar -->
     <div id="nav-lobby" class="hidden fixed bottom-0 inset-x-0 z-30 bg-tokyo-card/95 border-t border-white/10 px-3 py-2.5">
         <div class="max-w-lg mx-auto grid grid-cols-3 gap-2">
             <button onclick="navigateTo('bet-select')" class="py-3 rounded-xl bg-tokyo-surface text-white font-black text-xs border border-white/15">Leave</button>
@@ -415,17 +380,14 @@
         </div>
     </div>
 
-    <!-- Arena Action Bar -->
     <div id="nav-arena" class="hidden fixed bottom-0 inset-x-0 z-30 bg-tokyo-card/95 border-t border-white/10 px-3 py-2.5">
         <div class="max-w-lg mx-auto flex items-center gap-2">
-            <button onclick="leaveArena()" class="px-4 py-3.5 rounded-2xl bg-tokyo-surface border border-white/15 text-xs font-black text-white">← Leave</button>
-            <button id="claim-bingo-btn" onclick="claimBingo()" class="flex-1 py-3.5 rounded-2xl bg-tokyo-red text-white font-black text-base tracking-wider shadow-[0_0_20px_rgba(225,29,72,0.65)] border border-white/25 animate-pulse-red active:scale-95 transition">
-                🏆 <span data-i18n="claimBingoBtn">ቢንጎ! (BINGO!)</span>
-            </button>
+            <button onclick="leaveArena()" class="px-3.5 py-3.5 rounded-2xl bg-tokyo-surface border border-white/15 text-xs font-black text-white">← Leave</button>
+            <div id="arena-bingo-buttons" class="flex-1 flex items-center gap-2"></div>
         </div>
     </div>
 
-    <!-- ================= WALLET MODAL (TELEBIRR & CBE: 0941084017 / Yonas) ================= -->
+    <!-- ================= WALLET MODAL ================= -->
     <div id="wallet-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-tokyo-card border-t-2 sm:border border-white/15 rounded-t-3xl sm:rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 space-y-4 animate-pop-in">
             <div class="flex items-center justify-between">
@@ -441,7 +403,6 @@
                 <button id="wallet-tab-withdraw" onclick="switchWalletTab('withdraw')" class="py-2 rounded-xl text-gray-400 font-bold text-xs">Withdraw</button>
             </div>
 
-            <!-- Deposit Pane -->
             <div id="pane-deposit" class="space-y-3">
                 <div class="grid grid-cols-2 gap-2">
                     <button onclick="setDepositMethod('Telebirr')" id="dep-btn-Telebirr" class="p-2.5 rounded-xl bg-tokyo-red/20 border-2 border-tokyo-red text-left">
@@ -468,7 +429,6 @@
                 <button onclick="submitDeposit()" class="w-full py-3 rounded-2xl bg-tokyo-red text-white font-black text-sm">የገንዘብ ማስገቢያ ጥያቄ ላክ</button>
             </div>
 
-            <!-- Withdraw Pane -->
             <div id="pane-withdraw" class="hidden space-y-3">
                 <div class="grid grid-cols-2 gap-2">
                     <button onclick="setWithdrawMethod('Telebirr')" class="wit-btn p-2 rounded-xl bg-tokyo-red/20 border-2 border-tokyo-red text-xs font-black text-white" data-m="Telebirr">Telebirr</button>
@@ -536,7 +496,6 @@
                 <button onclick="closeAdminPanel()" class="w-8 h-8 rounded-full bg-tokyo-surface text-gray-300 font-bold">✕</button>
             </div>
 
-            <!-- Admin Tabs -->
             <div class="grid grid-cols-5 gap-1 p-2 bg-tokyo-bg border-b border-white/10 text-[10px] font-black">
                 <button onclick="switchAdminTab('game')" id="adm-tab-game" class="py-2 rounded-lg bg-tokyo-red text-white">Game</button>
                 <button onclick="switchAdminTab('bonus')" id="adm-tab-bonus" class="py-2 rounded-lg bg-tokyo-surface text-gray-300">☕/🍺 Bonus</button>
@@ -545,11 +504,8 @@
                 <button onclick="switchAdminTab('settings')" id="adm-tab-settings" class="py-2 rounded-lg bg-tokyo-surface text-gray-300">Settings</button>
             </div>
 
-            <!-- Admin Body -->
             <div class="flex-1 overflow-y-auto p-4 space-y-4">
-                <!-- TAB 1: GAME CONTROL -->
                 <div id="adm-pane-game" class="space-y-3">
-                    <!-- Real Money Ledger Summary -->
                     <div class="grid grid-cols-2 gap-2 text-left">
                         <div class="bg-tokyo-bg border border-white/10 rounded-2xl p-2.5">
                             <span class="text-[10px] text-gray-400 block">Approved Deposits</span>
@@ -561,7 +517,6 @@
                         </div>
                     </div>
 
-                    <!-- System Profit (Commission Revenue) Box -->
                     <div class="bg-gradient-to-r from-tokyo-darkred/40 to-tokyo-bg border border-tokyo-red/60 rounded-2xl p-3 flex items-center justify-between">
                         <div>
                             <span class="text-[10px] font-bold text-gray-300 block">የሲስተሙ ጠቅላላ ትርፍ (System Profit)</span>
@@ -588,13 +543,11 @@
                     </div>
                 </div>
 
-                <!-- TAB 2: COFFEE & BEER BONUS (OUTSIDE OF ደራሽ) -->
                 <div id="adm-pane-bonus" class="hidden space-y-3">
                     <div class="bg-tokyo-bg border border-white/10 rounded-2xl p-3 text-xs text-gray-300">
                         እነዚህ ቦነሶች <strong>ከደራሽ (Prize Pool) ውጪ</strong> በማንኛውም ሰዓት የሚጨመሩ ናቸው። በጨዋታው ገጽ ላይ በግልጽ ይታያሉ።
                     </div>
 
-                    <!-- Coffee Bonus -->
                     <div class="bg-tokyo-surface border border-amber-500/40 rounded-2xl p-3.5 space-y-2">
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-black text-amber-400">☕ የቡና ቦነስ (Coffee Bonus)</span>
@@ -607,7 +560,6 @@
                         </div>
                     </div>
 
-                    <!-- Beer Bonus -->
                     <div class="bg-tokyo-surface border border-yellow-500/40 rounded-2xl p-3.5 space-y-2">
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-black text-yellow-400">🍺 የቢራ ቦነስ (Beer Bonus)</span>
@@ -621,27 +573,24 @@
                     </div>
                 </div>
 
-                <!-- TAB 3: PAYMENTS (APPROVE / REJECT) -->
                 <div id="adm-pane-payments" class="hidden space-y-2.5">
                     <h3 class="text-xs font-black text-gray-300">Pending Deposits & Withdrawals</h3>
                     <div id="adm-payments-list" class="space-y-2"></div>
                 </div>
 
-                <!-- TAB 4: REGISTERED PLAYERS -->
                 <div id="adm-pane-players" class="hidden space-y-2">
                     <h3 class="text-xs font-black text-gray-300">Registered Players (<span id="adm-players-count">0</span>)</h3>
                     <div id="adm-players-list" class="space-y-2"></div>
                 </div>
 
-                <!-- TAB 5: SETTINGS (PIN & FIREBASE URL) -->
                 <div id="adm-pane-settings" class="hidden space-y-3">
                     <div class="bg-tokyo-bg border border-white/10 rounded-2xl p-3 space-y-2">
                         <label class="text-xs font-bold text-gray-300 block">Change Admin PIN</label>
                         <input type="text" id="adm-new-pin" placeholder="New PIN" class="w-full bg-tokyo-surface border border-white/15 rounded-xl px-3 py-2 text-sm font-black text-white">
                     </div>
                     <div class="bg-tokyo-bg border border-white/10 rounded-2xl p-3 space-y-2">
-                        <label class="text-xs font-bold text-gray-300 block">Firebase Realtime DB URL (Optional Live Sync)</label>
-                        <input type="url" id="adm-firebase-url" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full bg-tokyo-surface border border-white/15 rounded-xl px-3 py-2 text-xs font-bold text-white">
+                        <label class="text-xs font-bold text-gray-300 block">Firebase Realtime DB URL</label>
+                        <input type="url" id="adm-firebase-url" placeholder="https://tokyo-bingo-bf7a4-default-rtdb.firebaseio.com" class="w-full bg-tokyo-surface border border-white/15 rounded-xl px-3 py-2 text-xs font-bold text-white">
                     </div>
                     <button onclick="adminSaveSettings()" class="w-full py-3 rounded-xl bg-tokyo-red text-white font-black text-xs">Save Settings</button>
                 </div>
@@ -674,12 +623,12 @@
 
         const STORAGE_KEY = 'tokyo_bingo_app_state_v1';
         const CURRENT_USER_KEY = 'tokyo_bingo_current_phone';
+        const DEFAULT_FIREBASE_URL = 'https://tokyo-bingo-bf7a4-default-rtdb.firebaseio.com';
         const syncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('tokyo_bingo_sync') : null;
 
-        // Default Synchronized Application State
         function getDefaultState() {
             return {
-                players: {}, // { phone: { name, phone, balance, wins, gamesPlayed } }
+                players: {},
                 rooms: {
                     5:   { takenCards: [12, 24, 48, 67, 88] },
                     10:  { takenCards: [5, 19, 33, 72] },
@@ -688,13 +637,13 @@
                     100: { takenCards: [1, 100] }
                 },
                 calledNumbers: [],
-                activeBonuses: { coffee: 0, beer: 0 }, // OUTSIDE of ደራሽ
+                activeBonuses: { coffee: 0, beer: 0 },
                 commissionPercent: 20,
                 systemProfit: 0,
                 adminPin: '1234',
-                firebaseUrl: '',
-                deposits: [],    // { id, phone, name, method, amount, ref, status, time }
-                withdrawals: []  // { id, phone, name, method, amount, account, holderName, status, time }
+                firebaseUrl: DEFAULT_FIREBASE_URL,
+                deposits: [],
+                withdrawals: []
             };
         }
 
@@ -704,12 +653,10 @@
         let soundEnabled = true;
         let activeScreen = 'auth';
         let activeStake = 5;
-        let selectedCards = []; // Up to 2 cards for this player
+        let selectedCards = [];
         let activeCartelas = [];
         let autoMark = true;
         let autoCallTimer = null;
-        let lobbyTimer = null;
-        let lobbySeconds = 35;
         let depositMethod = 'Telebirr';
         let withdrawMethod = 'Telebirr';
         let lastFalseBingoTime = 0;
@@ -749,15 +696,102 @@
 
         function saveAppState() {
             try {
+                markLocalMutation();
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
                 if (syncChannel) {
                     syncChannel.postMessage({ type: 'state_update', state: appState });
                 }
+                pushStateToCloud();
             } catch (e) {}
         }
 
+        let isPullingCloud = false;
+        let cloudSyncTimer = null;
+        let lastLocalMutationTime = 0;
+
+        function markLocalMutation() {
+            lastLocalMutationTime = Date.now();
+            appState.updatedAt = lastLocalMutationTime;
+        }
+
+        function getCloudDbUrl() {
+            const raw = (appState.firebaseUrl || localStorage.getItem('tokyo_bingo_fb_url') || DEFAULT_FIREBASE_URL || '').trim().replace(/\/+$/, '');
+            if (!raw) return '';
+            const cleanUrl = raw.endsWith('.json') ? raw.slice(0, -5) : raw;
+            return `${cleanUrl}/tokyo_bingo_state.json`;
+        }
+
+        async function pushStateToCloud() {
+            const endpoint = getCloudDbUrl();
+            if (!endpoint) return;
+            try {
+                await fetch(endpoint, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(appState)
+                });
+            } catch (e) {
+                console.warn('Cloud push failed:', e);
+            }
+        }
+
+        async function pullStateFromCloud() {
+            const endpoint = getCloudDbUrl();
+            if (!endpoint || isPullingCloud) return;
+            if (Date.now() - lastLocalMutationTime < 2200) return;
+            isPullingCloud = true;
+            try {
+                const res = await fetch(endpoint, { cache: 'no-store' });
+                if (!res.ok) return;
+                const remote = await res.json();
+                if (remote && typeof remote === 'object') {
+                    const localFbUrl = appState.firebaseUrl || localStorage.getItem('tokyo_bingo_fb_url') || DEFAULT_FIREBASE_URL;
+                    const merged = Object.assign(getDefaultState(), remote);
+                    merged.players = Object.assign({}, getDefaultState().players, remote.players || {});
+                    merged.rooms = Object.assign({}, getDefaultState().rooms, remote.rooms || {});
+                    merged.activeBonuses = Object.assign({}, getDefaultState().activeBonuses, remote.activeBonuses || {});
+                    appState = merged;
+                    if (localFbUrl) appState.firebaseUrl = localFbUrl;
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+
+                    if (currentPhone && appState.players[currentPhone]) {
+                        localStorage.setItem(CURRENT_USER_KEY, currentPhone);
+                        if (activeScreen === 'auth') {
+                            navigateTo('home');
+                            return;
+                        }
+                    }
+
+                    refreshAllLiveUI();
+                    if (!document.getElementById('admin-panel-modal').classList.contains('hidden')) {
+                        renderAdminData();
+                    }
+                }
+            } catch (e) {
+                console.warn('Cloud pull failed:', e);
+            } finally {
+                isPullingCloud = false;
+            }
+        }
+
+        function startCloudSyncLoop() {
+            if (cloudSyncTimer) clearInterval(cloudSyncTimer);
+            const endpoint = getCloudDbUrl();
+            if (!endpoint) return;
+            pullStateFromCloud();
+            cloudSyncTimer = setInterval(pullStateFromCloud, 1500);
+        }
+
         function getCurrentPlayer() {
-            return currentPhone && appState.players[currentPhone] ? appState.players[currentPhone] : null;
+            if (currentPhone && appState.players[currentPhone]) {
+                return appState.players[currentPhone];
+            }
+            const savedPhone = localStorage.getItem(CURRENT_USER_KEY);
+            if (savedPhone && appState.players[savedPhone]) {
+                currentPhone = savedPhone;
+                return appState.players[savedPhone];
+            }
+            return null;
         }
 
         function switchAuthTab(tab) {
@@ -778,10 +812,20 @@
             const phone = document.getElementById('reg-phone').value.trim();
             if (phone === '**777#') return openAdminPinModal();
             if (!name || !phone) return showToast('እባክዎ ስም እና ስልክ ቁጥር ያስገቡ!', 'error');
+
             if (appState.players[phone]) {
-                return showToast('ይህ ስልክ ቁጥር ቀድሞ ተመዝግቧል! እባክዎ Login ይበሉ።', 'error');
+                currentPhone = phone;
+                localStorage.setItem(CURRENT_USER_KEY, phone);
+                if (name && appState.players[phone].name !== name) {
+                    appState.players[phone].name = name;
+                    saveAppState();
+                }
+                showToast('ቀድሞ ተመዝግበዋል! በቀጥታ ገብተዋል።', 'success');
+                refreshAllLiveUI();
+                navigateTo('home');
+                return;
             }
-            // Create new player with STRICTLY 10.00 Birr, ZERO bonuses
+
             appState.players[phone] = {
                 name,
                 phone,
@@ -802,9 +846,20 @@
             e.preventDefault();
             const phone = document.getElementById('login-phone').value.trim();
             if (phone === '**777#') return openAdminPinModal();
+            if (!phone) return showToast('እባክዎ ስልክ ቁጥር ያስገቡ!', 'error');
+
             if (!appState.players[phone]) {
-                return showToast('ይህ ስልክ ቁጥር አልተመዘገበም!', 'error');
+                appState.players[phone] = {
+                    name: `Player ${phone.slice(-4)}`,
+                    phone,
+                    balance: 10.00,
+                    wins: 0,
+                    gamesPlayed: 0,
+                    history: [{ text: 'መነሻ ባላንስ +10.00 Birr', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }]
+                };
+                saveAppState();
             }
+
             currentPhone = phone;
             localStorage.setItem(CURRENT_USER_KEY, phone);
             showToast('እንኳን ደህና መጡ!', 'success');
@@ -977,29 +1032,50 @@
             const p = getCurrentPlayer();
             const cost = selectedCards.length * activeStake;
             if (!p || p.balance < cost) return showToast('በቂ ባላንስ የለዎትም!', 'error');
+
             p.balance -= cost;
-            p.gamesPlayed += 1;
-            recordPlayerActivity(p.phone, `ጨዋታ ተጀመረ (${activeStake} Birr × ${selectedCards.length} ካርድ = -${cost} Birr)`);
-            if (!appState.rooms[activeStake]) appState.rooms[activeStake] = { takenCards: [] };
-            selectedCards.forEach(c => {
-                if (!appState.rooms[activeStake].takenCards.includes(c)) {
-                    appState.rooms[activeStake].takenCards.push(c);
-                }
-            });
-            activeCartelas = selectedCards.map(num => ({ cardNum: num, matrix: generateCartela(num) }));
-            if (autoMark) autoDaub();
+            p.gamesPlayed = (p.gamesPlayed || 0) + 1;
+            recordPlayerActivity(p.phone, `Joined ${activeStake} Birr room (${selectedCards.length} card${selectedCards.length > 1 ? 's' : ''})`);
+
+            if (!appState.rooms[activeStake]) {
+                appState.rooms[activeStake] = { takenCards: [] };
+            }
+            const roomTaken = new Set(appState.rooms[activeStake].takenCards || []);
+            selectedCards.forEach(num => roomTaken.add(num));
+            appState.rooms[activeStake].takenCards = Array.from(roomTaken);
+
+            activeCartelas = selectedCards.slice(0, 2).map(cardNum => ({
+                cardNum,
+                matrix: generateCartela(cardNum),
+                lockedForGame: false
+            }));
+
             saveAppState();
+            refreshAllLiveUI();
             navigateTo('arena');
+            if (autoMark) autoDaub();
+            renderArena();
         }
 
-        function leaveArena() {
-            stopAutoCall();
-            navigateTo('home');
+        function manualDaub(cardIdx, r, c) {
+            const cObj = activeCartelas[cardIdx];
+            if (!cObj || cObj.lockedForGame) return;
+            const cell = cObj.matrix[r]?.[c];
+            if (!cell || cell.val === 'FREE') return;
+            const calledSet = new Set(appState.calledNumbers);
+            if (!calledSet.has(cell.val)) {
+                playTone('error');
+                return showToast(`${cell.val} ገና አልተጠራም!`, 'error');
+            }
+            cell.marked = !cell.marked;
+            playTone('call');
+            renderArenaPlayerCards();
         }
 
         function autoDaub() {
             const calledSet = new Set(appState.calledNumbers);
             activeCartelas.forEach(cObj => {
+                if (!cObj?.matrix) return;
                 for (let r = 0; r < 5; r++) {
                     for (let c = 0; c < 5; c++) {
                         const cell = cObj.matrix[r][c];
@@ -1011,92 +1087,129 @@
             });
         }
 
-        function manualDaub(cardIdx, r, c) {
-            const cell = activeCartelas[cardIdx]?.matrix?.[r]?.[c];
-            if (!cell || cell.val === 'FREE') return;
-            if (!appState.calledNumbers.includes(cell.val)) {
-                return showToast(`ቁጥር ${cell.val} ገና አልተጠራም!`, 'error');
-            }
-            cell.marked = !cell.marked;
-            playTone('click');
-            renderArenaPlayerCards();
-        }
-
         function checkWin(matrix) {
-            const calledSet = new Set(appState.calledNumbers);
-            const isValidMark = (cell) => cell.val === 'FREE' || (cell.marked && calledSet.has(cell.val));
+            if (!Array.isArray(matrix) || matrix.length !== 5) return null;
+            const isMarked = (r, c) => !!(matrix[r]?.[c]?.marked || matrix[r]?.[c]?.val === 'FREE');
 
             for (let r = 0; r < 5; r++) {
-                if ([0, 1, 2, 3, 4].every(c => isValidMark(matrix[r][c]))) return 'Horizontal Line';
+                if ([0, 1, 2, 3, 4].every(c => isMarked(r, c))) {
+                    return `Row ${r + 1}`;
+                }
             }
+            const letters = ['B', 'I', 'N', 'G', 'O'];
             for (let c = 0; c < 5; c++) {
-                if ([0, 1, 2, 3, 4].every(r => isValidMark(matrix[r][c]))) return 'Vertical Line';
+                if ([0, 1, 2, 3, 4].every(r => isMarked(r, c))) {
+                    return `Column ${letters[c]}`;
+                }
             }
-            if ([0, 1, 2, 3, 4].every(i => isValidMark(matrix[i][i]))) return 'Diagonal (↘)';
-            if ([0, 1, 2, 3, 4].every(i => isValidMark(matrix[i][4 - i]))) return 'Diagonal (↙)';
-            if (
-                isValidMark(matrix[0][0]) &&
-                isValidMark(matrix[0][4]) &&
-                isValidMark(matrix[4][0]) &&
-                isValidMark(matrix[4][4])
-            ) {
-                return 'Four Corners';
+            if ([0, 1, 2, 3, 4].every(i => isMarked(i, i))) {
+                return 'Diagonal (\\)';
+            }
+            if ([0, 1, 2, 3, 4].every(i => isMarked(i, 4 - i))) {
+                return 'Diagonal (/)';
+            }
+            if (isMarked(0, 0) && isMarked(0, 4) && isMarked(4, 0) && isMarked(4, 4)) {
+                return '4 Corners';
             }
             return null;
         }
 
-        function claimBingo() {
+        function leaveArena() {
+            activeCartelas = [];
+            selectedCards = [];
+            navigateTo('bet-select');
+        }
+
+        function renderArenaBingoButtons() {
+            const wrap = document.getElementById('arena-bingo-buttons');
+            if (!wrap) return;
+            if (!activeCartelas.length) {
+                wrap.innerHTML = '';
+                return;
+            }
+            if (activeCartelas.length === 1) {
+                const cObj = activeCartelas[0];
+                const isLocked = !!cObj.lockedForGame;
+                wrap.innerHTML = isLocked
+                    ? `
+                        <button type="button" disabled class="w-full py-3.5 rounded-2xl bg-neutral-800 text-amber-300 font-black text-sm tracking-wider border border-amber-500/40 cursor-not-allowed">
+                            🔒 ታስሯል (#${cObj.cardNum})
+                        </button>
+                    `
+                    : `
+                        <button type="button" onclick="claimBingoForCard(0)" class="claim-bingo-btn w-full py-3.5 rounded-2xl bg-tokyo-red text-white font-black text-base tracking-wider shadow-[0_0_20px_rgba(225,29,72,0.65)] border border-white/25 animate-pulse-red active:scale-95 transition">
+                            🏆 ቢንጎ (#${cObj.cardNum})
+                        </button>
+                    `;
+            } else {
+                wrap.innerHTML = activeCartelas.map((cObj, idx) => {
+                    const isLocked = !!cObj.lockedForGame;
+                    if (isLocked) {
+                        return `
+                            <button type="button" disabled class="flex-1 py-3.5 px-2 rounded-2xl bg-neutral-800 text-amber-300 font-black text-xs tracking-wide border border-amber-500/40 cursor-not-allowed">
+                                🔒 #${idx + 1} (${cObj.cardNum})
+                            </button>
+                        `;
+                    }
+                    return `
+                        <button type="button" onclick="claimBingoForCard(${idx})" class="claim-bingo-btn flex-1 py-3.5 px-2 rounded-2xl bg-tokyo-red text-white font-black text-xs sm:text-sm tracking-wide shadow-[0_0_18px_rgba(225,29,72,0.6)] border border-white/25 animate-pulse-red active:scale-95 transition">
+                            🏆 ቢንጎ #${idx + 1} (${cObj.cardNum})
+                        </button>
+                    `;
+                }).join('');
+            }
+        }
+
+        function claimBingoForCard(cardIdx = 0) {
             const now = Date.now();
             if (now - lastFalseBingoTime < 2500) {
                 return showToast('እባክዎ 2 ሰከንድ ይጠብቁ!', 'error');
             }
-            for (const cObj of activeCartelas) {
-                const pat = checkWin(cObj.matrix);
-                if (pat) {
-                    stopAutoCall();
-                    const { derash, commission } = calculateDerash(activeStake);
-                    const totalBonus = (Number(appState.activeBonuses.coffee) || 0) + (Number(appState.activeBonuses.beer) || 0);
-                    const totalWon = derash + totalBonus;
-                    const p = getCurrentPlayer();
+            const cObj = activeCartelas[cardIdx];
+            if (!cObj) return;
+            if (cObj.lockedForGame) {
+                return showToast(`ካርቴላ #${cObj.cardNum} በዚህ ጨዋታ ታስሯል!`, 'error');
+            }
+
+            const pat = checkWin(cObj.matrix);
+            if (pat) {
+                const { derash, commission } = calculateDerash(activeStake);
+                const totalBonus = (Number(appState.activeBonuses.coffee) || 0) + (Number(appState.activeBonuses.beer) || 0);
+                const totalWon = derash + totalBonus;
+                const p = getCurrentPlayer();
+                if (p) {
                     p.balance += totalWon;
                     p.wins += 1;
-                    recordPlayerActivity(p.phone, `🏆 BINGO (${pat}) +${totalWon.toFixed(2)} Birr`);
-                    appState.systemProfit = (appState.systemProfit || 0) + commission;
-                    saveAppState();
-                    playTone('win');
-                    launchConfetti();
-
-                    document.getElementById('win-pattern').textContent = pat;
-                    document.getElementById('win-card').textContent = cObj.cardNum;
-                    document.getElementById('win-derash').textContent = derash.toFixed(2);
-                    const bonusRow = document.getElementById('win-bonus-row');
-                    if (totalBonus > 0) {
-                        bonusRow.classList.remove('hidden');
-                        document.getElementById('win-bonus').textContent = totalBonus.toFixed(2);
-                    } else {
-                        bonusRow.classList.add('hidden');
-                    }
-                    document.getElementById('winner-modal').classList.remove('hidden');
-                    refreshAllLiveUI();
-                    return;
+                    recordPlayerActivity(p.phone, `🏆 BINGO Card #${cObj.cardNum} (${pat}) +${totalWon.toFixed(2)} Birr`);
                 }
+                appState.systemProfit = (appState.systemProfit || 0) + commission;
+                cObj.lockedForGame = true;
+
+                saveAppState();
+                playTone('win');
+                launchConfetti();
+                showToast(`🏆 ቢንጎ! +${totalWon.toFixed(2)} Birr — ካርቴላ #${cObj.cardNum} ለዚህ ጨዋታ ታስሯል!`, 'success');
+                renderArena();
+                refreshAllLiveUI();
+                return;
             }
+
             playTone('error');
             lastFalseBingoTime = now;
-            const btn = document.getElementById('claim-bingo-btn');
-            btn.classList.remove('animate-shake');
-            void btn.offsetWidth;
-            btn.classList.add('animate-shake');
-            showToast('ገና መስመር አልዘጉም! (False Bingo)', 'error');
+            const btns = document.querySelectorAll('.claim-bingo-btn');
+            const targetBtn = btns[cardIdx] || btns[0];
+            if (targetBtn) {
+                targetBtn.classList.remove('animate-shake');
+                void targetBtn.offsetWidth;
+                targetBtn.classList.add('animate-shake');
+            }
+            showToast(`ካርቴላ #${cObj.cardNum} ገና መስመር አልዘጋም!`, 'error');
         }
 
         function closeWinnerModal() {
             document.getElementById('winner-modal').classList.add('hidden');
-            appState.calledNumbers = [];
-            activeCartelas = [];
-            selectedCards = [];
-            saveAppState();
-            navigateTo('home');
+            renderArena();
+            refreshAllLiveUI();
         }
 
         function renderArena() {
@@ -1138,11 +1251,13 @@
             }).join('');
 
             renderArenaPlayerCards();
+            renderArenaBingoButtons();
         }
 
         function renderArenaPlayerCards() {
             const wrap = document.getElementById('arena-player-cards');
             wrap.innerHTML = activeCartelas.map((cObj, cIdx) => {
+                const isLocked = !!cObj.lockedForGame;
                 let cellsHtml = '';
                 for (let r = 0; r < 5; r++) {
                     for (let c = 0; c < 5; c++) {
@@ -1154,9 +1269,9 @@
                     }
                 }
                 return `
-                    <div class="bg-tokyo-card border border-white/15 rounded-2xl p-2 space-y-1">
+                    <div class="bg-tokyo-card border ${isLocked ? 'border-amber-500/60 opacity-85' : 'border-white/15'} rounded-2xl p-2 space-y-1">
                         <div class="flex items-center justify-between px-1">
-                            <span class="text-[10px] font-black text-tokyo-red">CARD #${cObj.cardNum}</span>
+                            <span class="text-[10px] font-black ${isLocked ? 'text-amber-400' : 'text-tokyo-red'}">CARD #${cObj.cardNum} ${isLocked ? '🔒 ታስሯል' : ''}</span>
                             <span class="text-[9px] text-gray-400">B-I-N-G-O</span>
                         </div>
                         <div class="grid grid-cols-5 gap-1">${cellsHtml}</div>
@@ -1455,7 +1570,6 @@
             const tx = appState.withdrawals.find(w => w.id === id);
             if (!tx || tx.status !== 'pending') return;
             tx.status = 'rejected';
-            // Refund balance back to player when withdrawal is rejected
             if (appState.players[tx.phone]) {
                 appState.players[tx.phone].balance += tx.amount;
                 recordPlayerActivity(tx.phone, `↩️ Withdraw rejected (+${tx.amount} Birr refunded)`);
@@ -1471,9 +1585,15 @@
             const fbUrl = document.getElementById('adm-firebase-url').value.trim();
             if (newPin) appState.adminPin = newPin;
             appState.firebaseUrl = fbUrl;
+            if (fbUrl) {
+                localStorage.setItem('tokyo_bingo_fb_url', fbUrl);
+            } else {
+                localStorage.removeItem('tokyo_bingo_fb_url');
+            }
             document.getElementById('adm-new-pin').value = '';
             saveAppState();
-            showToast('Settings saved!', 'success');
+            startCloudSyncLoop();
+            showToast('Settings saved! Live sync updated.', 'success');
         }
 
         function renderAdminData() {
@@ -1789,8 +1909,15 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            const savedFbUrl = localStorage.getItem('tokyo_bingo_fb_url');
+            if (savedFbUrl) {
+                appState.firebaseUrl = savedFbUrl;
+            } else if (!appState.firebaseUrl) {
+                appState.firebaseUrl = DEFAULT_FIREBASE_URL;
+            }
             applyTranslations();
             refreshAllLiveUI();
+            startCloudSyncLoop();
             if (getCurrentPlayer()) {
                 navigateTo('home');
             } else {
@@ -1802,4 +1929,4 @@
         });
     </script>
 </body>
-</html>
+</html
