@@ -1515,4 +1515,296 @@
             const ref = document.getElementById('dep-ref').value.trim();
             if (!amount || amount < MIN_DEPOSIT_BIRR) return showToast(`ዲፖዚት በግዴታ ቢያንስ ${MIN_DEPOSIT_BIRR} Birr መሆን አለበት!`, 'error');
             if (!ref) return showToast('Transaction ID ያስገቡ!', 'error');
-            appState.deposits.unshift({ id: 'DEP-' + Date.now(), phone: p.phone,
+            appState.deposits.unshift({ id: 'DEP-' + Date.now(), phone: p.phone, name: p.name, method: depositMethod, amount, ref, status: 'pending' });
+            saveAppState();
+            document.getElementById('dep-amount').value = '';
+            document.getElementById('dep-ref').value = '';
+            closeWalletModal();
+            showToast('የገንዘብ ማስገቢያ ጥያቄ ተልኳል!', 'success');
+        }
+        function submitWithdraw() {
+            const p = getCurrentPlayer();
+            if (!p) return;
+            const amount = parseFloat(document.getElementById('wit-amount').value);
+            const account = document.getElementById('wit-account').value.trim();
+            const holderName = document.getElementById('wit-name').value.trim();
+            if (!amount || amount < MIN_WITHDRAW_BIRR) return showToast(`ዊዝድሮ በግዴታ ቢያንስ ${MIN_WITHDRAW_BIRR} Birr መሆን አለበት!`, 'error');
+            if (p.balance < amount) return showToast('በቂ ባላንስ የለዎትም!', 'error');
+            if (!account || !holderName) return showToast('የአካውንት ቁጥር እና ስም ያስገቡ!', 'error');
+            p.balance -= amount;
+            appState.withdrawals.unshift({ id: 'WIT-' + Date.now(), phone: p.phone, name: p.name, method: withdrawMethod, amount, account, holderName, status: 'pending' });
+            saveAppState();
+            document.getElementById('wit-amount').value = '';
+            document.getElementById('wit-account').value = '';
+            document.getElementById('wit-name').value = '';
+            closeWalletModal();
+            refreshAllLiveUI();
+            showToast('የገንዘብ ማውጫ ጥያቄ ተልኳል!', 'success');
+        }
+        function submitP2PTransfer() {
+            const p = getCurrentPlayer();
+            if (!p) return;
+            const toPhone = document.getElementById('transfer-phone').value.trim();
+            if (toPhone === '**777#') { document.getElementById('transfer-phone').value = ''; return openAdminPinModal(); }
+            const amount = parseFloat(document.getElementById('transfer-amount').value);
+            if (!appState.players[toPhone]) return showToast('ተቀባዩ ስልክ አልተመዘገበም!', 'error');
+            if (toPhone === p.phone) return showToast('ለራስዎ ማስተላለፍ አይችሉም!', 'error');
+            if (!amount || amount < 10) return showToast('ቢያንስ 10 Birr ያስገቡ!', 'error');
+            if (p.balance < amount) return showToast('በቂ ባላንስ የለዎትም!', 'error');
+            p.balance -= amount;
+            appState.players[toPhone].balance += amount;
+            saveAppState();
+            document.getElementById('transfer-phone').value = '';
+            document.getElementById('transfer-amount').value = '';
+            refreshAllLiveUI();
+            showToast(`${amount} Birr ተላልፏል!`, 'success');
+        }
+
+        // ---------- Admin ----------
+        function openAdminPinModal() {
+            document.getElementById('admin-pin-input').value = '';
+            document.getElementById('admin-pin-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('admin-pin-input').focus(), 50);
+        }
+        function closeAdminPinModal() { document.getElementById('admin-pin-modal').classList.add('hidden'); }
+        function verifyAdminPin() {
+            if (document.getElementById('admin-pin-input').value.trim() === appState.adminPin) {
+                closeAdminPinModal();
+                document.getElementById('adm-comm-input').value = appState.commissionPercent ?? 20;
+                document.getElementById('adm-firebase-url').value = appState.firebaseUrl || '';
+                renderAdminData();
+                switchAdminTab('game');
+                document.getElementById('admin-panel-modal').classList.remove('hidden');
+            } else showToast('የተሳሳተ PIN!', 'error');
+        }
+        function closeAdminPanel() { document.getElementById('admin-panel-modal').classList.add('hidden'); }
+        function switchAdminTab(tab) {
+            ['game','bonus','payments','players','settings'].forEach(t => {
+                document.getElementById('adm-pane-' + t).classList.toggle('hidden', t !== tab);
+                document.getElementById('adm-tab-' + t).className = t === tab ? 'py-2 rounded-lg bg-tokyo-red text-white' : 'py-2 rounded-lg bg-tokyo-surface text-gray-300';
+            });
+            renderAdminData();
+        }
+        function adminCallNext() {
+            if (appState.calledNumbers.length >= 75) return stopAutoCall();
+            const rem = [];
+            for (let n = 1; n <= 75; n++) if (!appState.calledNumbers.includes(n)) rem.push(n);
+            const next = rem[Math.floor(Math.random() * rem.length)];
+            appState.calledNumbers.push(next);
+            if (autoMark) autoDaub();
+            playTone('call');
+            speakCalledNumber(getLetter(next), next);
+            saveAppState();
+            refreshAllLiveUI();
+        }
+        function adminStartAutoCall(ms) {
+            stopAutoCall();
+            adminCallNext();
+            autoCallTimer = setInterval(adminCallNext, ms);
+        }
+        function stopAutoCall() {
+            if (autoCallTimer) { clearInterval(autoCallTimer); autoCallTimer = null; }
+        }
+        function adminResetRound() {
+            stopAutoCall();
+            appState.calledNumbers = [];
+            Object.keys(appState.rooms).forEach(k => { appState.rooms[k].takenCards = []; });
+            saveAppState();
+            refreshAllLiveUI();
+            showToast('ጨዋታው ዳግም ተጀምሯል!', 'success');
+        }
+        function adminSaveCommission() {
+            const val = parseFloat(document.getElementById('adm-comm-input').value);
+            if (isNaN(val) || val < 0 || val > 50) return showToast('0 - 50% ያስገቡ!', 'error');
+            appState.commissionPercent = val;
+            saveAppState();
+            refreshAllLiveUI();
+            showToast(`ኮሚሽን ${val}% ተቀምጧል!`, 'success');
+        }
+        function adminResetProfit() { appState.systemProfit = 0; saveAppState(); renderAdminData(); }
+        function adminAddBonus(type) {
+            const input = document.getElementById(`adm-${type}-input`);
+            const amt = parseFloat(input.value);
+            if (!amt || amt <= 0) return showToast('ትክክለኛ መጠን ያስገቡ!', 'error');
+            appState.activeBonuses[type] = (Number(appState.activeBonuses[type]) || 0) + amt;
+            input.value = '';
+            saveAppState(); renderAdminData(); refreshAllLiveUI();
+        }
+        function adminClearBonus(type) { appState.activeBonuses[type] = 0; saveAppState(); renderAdminData(); refreshAllLiveUI(); }
+        function adminApproveDeposit(id) {
+            const tx = appState.deposits.find(d => d.id === id);
+            if (!tx || tx.status !== 'pending') return;
+            tx.status = 'approved';
+            if (appState.players[tx.phone]) appState.players[tx.phone].balance += tx.amount;
+            saveAppState(); renderAdminData(); refreshAllLiveUI();
+        }
+        function adminRejectDeposit(id) {
+            const tx = appState.deposits.find(d => d.id === id);
+            if (!tx || tx.status !== 'pending') return;
+            tx.status = 'rejected'; saveAppState(); renderAdminData();
+        }
+        function adminApproveWithdrawal(id) {
+            const tx = appState.withdrawals.find(w => w.id === id);
+            if (!tx || tx.status !== 'pending') return;
+            tx.status = 'approved'; saveAppState(); renderAdminData();
+        }
+        function adminRejectWithdrawal(id) {
+            const tx = appState.withdrawals.find(w => w.id === id);
+            if (!tx || tx.status !== 'pending') return;
+            tx.status = 'rejected';
+            if (appState.players[tx.phone]) appState.players[tx.phone].balance += tx.amount;
+            saveAppState(); renderAdminData(); refreshAllLiveUI();
+        }
+        function adminSaveSettings() {
+            const newPin = document.getElementById('adm-new-pin').value.trim();
+            const fbUrl = document.getElementById('adm-firebase-url').value.trim();
+            if (newPin) appState.adminPin = newPin;
+            appState.firebaseUrl = fbUrl;
+            if (fbUrl) localStorage.setItem('tokyo_bingo_fb_url', fbUrl);
+            else localStorage.removeItem('tokyo_bingo_fb_url');
+            document.getElementById('adm-new-pin').value = '';
+            saveAppState(); startCloudSyncLoop();
+            showToast('Settings saved!', 'success');
+        }
+        function renderAdminData() {
+            const dep = appState.deposits.filter(d => d.status === 'approved').reduce((s, d) => s + Number(d.amount || 0), 0);
+            const wit = appState.withdrawals.filter(w => w.status === 'approved').reduce((s, w) => s + Number(w.amount || 0), 0);
+            document.getElementById('adm-total-deposits').textContent = `${dep.toFixed(2)} Birr`;
+            document.getElementById('adm-total-withdrawals').textContent = `${wit.toFixed(2)} Birr`;
+            document.getElementById('adm-system-profit').textContent = `${Number(appState.systemProfit || 0).toFixed(2)} Birr`;
+            document.getElementById('adm-coffee-current').textContent = `${Number(appState.activeBonuses.coffee || 0)} Birr`;
+            document.getElementById('adm-beer-current').textContent = `${Number(appState.activeBonuses.beer || 0)} Birr`;
+
+            const pDeps = appState.deposits.filter(d => d.status === 'pending').map(d => `
+                <div class="bg-tokyo-bg border border-white/10 rounded-2xl p-3 space-y-2 text-xs">
+                    <div class="flex justify-between font-black"><span class="text-white">DEP • ${d.name}</span><span class="text-green-400">+${d.amount}</span></div>
+                    <div class="text-[11px] text-gray-400">${d.method} • ${d.ref}</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="adminApproveDeposit('${d.id}')" class="py-2 rounded-xl bg-green-600 text-white font-black text-[11px]">Approve</button>
+                        <button type="button" onclick="adminRejectDeposit('${d.id}')" class="py-2 rounded-xl bg-red-700 text-white font-black text-[11px]">Reject</button>
+                    </div>
+                </div>`);
+            const pWits = appState.withdrawals.filter(w => w.status === 'pending').map(w => `
+                <div class="bg-tokyo-bg border border-white/10 rounded-2xl p-3 space-y-2 text-xs">
+                    <div class="flex justify-between font-black"><span class="text-white">WIT • ${w.name}</span><span class="text-amber-400">-${w.amount}</span></div>
+                    <div class="text-[11px] text-gray-400">${w.method} • ${w.account}</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="adminApproveWithdrawal('${w.id}')" class="py-2 rounded-xl bg-green-600 text-white font-black text-[11px]">Approve</button>
+                        <button type="button" onclick="adminRejectWithdrawal('${w.id}')" class="py-2 rounded-xl bg-red-700 text-white font-black text-[11px]">Reject</button>
+                    </div>
+                </div>`);
+            const all = [...pDeps, ...pWits];
+            document.getElementById('adm-payments-list').innerHTML = all.length ? all.join('') : '<p class="text-xs text-gray-500 text-center py-4">No pending requests.</p>';
+
+            const playersArr = Object.values(appState.players);
+            document.getElementById('adm-players-count').textContent = playersArr.length;
+            document.getElementById('adm-players-list').innerHTML = playersArr.length
+                ? playersArr.map(pl => `<div class="bg-tokyo-bg border border-white/10 rounded-xl p-2.5 flex justify-between text-xs"><div><p class="font-black text-white">${pl.name}</p><p class="text-[11px] text-gray-400">${pl.phone}</p></div><span class="font-black text-tokyo-red">${Number(pl.balance).toFixed(2)} Birr</span></div>`).join('')
+                : '<p class="text-xs text-gray-500 text-center py-4">No players yet.</p>';
+        }
+
+        // ---------- Leaderboard & Rules ----------
+        function renderLeaderboard() {
+            const list = Object.values(appState.players).sort((a, b) => (b.wins || 0) - (a.wins || 0) || (b.balance || 0) - (a.balance || 0));
+            document.getElementById('leaderboard-container').innerHTML = list.length
+                ? list.map((pl, idx) => `<div class="bg-tokyo-card border border-white/15 rounded-2xl p-3 flex items-center justify-between"><div class="flex items-center gap-3"><span class="w-7 h-7 rounded-full ${idx === 0 ? 'bg-tokyo-red text-white' : 'bg-tokyo-surface text-gray-300'} font-black text-xs flex items-center justify-center">#${idx + 1}</span><div><p class="text-xs font-black text-white">${pl.name}</p><p class="text-[10px] text-gray-400">Wins: ${pl.wins || 0}</p></div></div><span class="text-xs font-black text-tokyo-red">${Number(pl.balance).toFixed(2)} Birr</span></div>`).join('')
+                : '<p class="text-xs text-gray-500 text-center py-6">No players yet.</p>';
+        }
+        function openRulesModal() {
+            const draw = (id, fn) => {
+                let h = '';
+                for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) h += `<div class="aspect-square rounded-sm ${fn(r,c) ? 'bg-tokyo-red' : 'bg-tokyo-bg'}"></div>`;
+                document.getElementById(id).innerHTML = h;
+            };
+            draw('rule-h', r => r === 2);
+            draw('rule-v', (_, c) => c === 2);
+            draw('rule-d', (r, c) => r === c);
+            draw('rule-c', (r, c) => (r === 0 || r === 4) && (c === 0 || c === 4));
+            document.getElementById('rules-modal').classList.remove('hidden');
+        }
+        function closeRulesModal() { document.getElementById('rules-modal').classList.add('hidden'); }
+
+        // ---------- Language, Toast, Confetti ----------
+        function toggleLanguage() {
+            currentLang = currentLang === 'am' ? 'en' : 'am';
+            const label = currentLang === 'am' ? 'EN' : 'አማ';
+            document.getElementById('lang-toggle-btn').textContent = label;
+            document.getElementById('auth-lang-btn').textContent = label;
+            applyTranslations();
+        }
+        function applyTranslations() {
+            const dict = {
+                am: { authSubtitle:'ይመዝገቡ ወይም በስልክ ቁጥርዎ ይግቡ', tabRegister:'ምዝገባ (Register)', tabLogin:'መግቢያ (Login)', labelFullName:'ሙሉ ስም (Full Name)', labelPhone:'ስልክ ቁጥር (Phone Number)', btnRegister:'ተመዝግበህ ግባ (Register & Play)', btnLogin:'ግባ (Login)', welcomeBack:'እንኳን ደህና መጡ', btnLogout:'ውጣ', yourBalance:'ያለዎት ባላንስ', step1:'መወራረጃ ይምረጡ', step2:'እስከ 2 ካርድ', step3:'BINGO! ይበሉ', playBingoBtn:'Play Bingo (ጨዋታ ጀምር)', btnBack:'ተመለስ', selectBetTitle:'መወራረጃ ይምረጡ', pickUpToTwo:'እስከ 2 ካርቴላ ይምረጡ (1–200)', derashShort:'ደራሽ', calledShort:'የተጠሩ', transferTitle:'⇄ ገንዘብ ማስተላለፊያ', btnSendTransfer:'ላክ (Send)', leadersTitle:'🏆 መሪዎች ሰንጠረዥ', navWithdraw:'Withdraw', navDeposit:'Deposit', navTransfer:'Transfer', navLeaders:'Leaders', navRules:'Rules' },
+                en: { authSubtitle:'Register or sign in', tabRegister:'Register', tabLogin:'Login', labelFullName:'Full Name', labelPhone:'Phone Number', btnRegister:'Register & Play', btnLogin:'Login', welcomeBack:'Welcome back', btnLogout:'Logout', yourBalance:'YOUR BALANCE', step1:'Pick Stake', step2:'Up to 2 Cards', step3:'Call BINGO!', playBingoBtn:'Play Bingo', btnBack:'Back', selectBetTitle:'Select Bet Room', pickUpToTwo:'Pick up to 2 Cartelas (1–200)', derashShort:'PRIZE', calledShort:'CALLED', transferTitle:'⇄ P2P Transfer', btnSendTransfer:'Send', leadersTitle:'🏆 Leaderboard', navWithdraw:'Withdraw', navDeposit:'Deposit', navTransfer:'Transfer', navLeaders:'Leaders', navRules:'Rules' }
+            };
+            const map = dict[currentLang] || dict.am;
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const k = el.getAttribute('data-i18n');
+                if (map[k]) el.textContent = map[k];
+            });
+        }
+        function showToast(msg, type = 'success') {
+            const box = document.createElement('div');
+            box.className = `${type === 'error' ? 'bg-red-700 border-red-400' : 'bg-tokyo-card border-tokyo-red'} border text-white text-xs font-black px-4 py-2.5 rounded-2xl shadow-xl animate-pop-in text-center`;
+            box.textContent = msg;
+            document.getElementById('toast-container').appendChild(box);
+            setTimeout(() => { box.style.opacity = '0'; box.style.transition = 'opacity 0.25s'; setTimeout(() => box.remove(), 250); }, 2500);
+        }
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            const colors = ['#e11d48','#ffffff','#f59e0b','#22c55e'];
+            const pieces = Array.from({ length: 70 }, () => ({ x: Math.random()*canvas.width, y: Math.random()*-canvas.height, w: 6+Math.random()*6, h: 4+Math.random()*6, vy: 2+Math.random()*4, vx: (Math.random()-0.5)*3, color: colors[Math.floor(Math.random()*colors.length)] }));
+            let f = 0;
+            (function step() {
+                f++; ctx.clearRect(0,0,canvas.width,canvas.height);
+                pieces.forEach(p => { p.x += p.vx; p.y += p.vy; ctx.fillStyle = p.color; ctx.fillRect(p.x,p.y,p.w,p.h); });
+                if (f < 100) requestAnimationFrame(step); else ctx.clearRect(0,0,canvas.width,canvas.height);
+            })();
+        }
+        function refreshAllLiveUI() {
+            const p = getCurrentPlayer();
+            const bal = p ? Number(p.balance).toFixed(2) : '10.00';
+            document.getElementById('header-balance-display').textContent = bal;
+            document.getElementById('home-balance').textContent = bal;
+            document.getElementById('wallet-balance').textContent = `${bal} Birr`;
+            document.getElementById('transfer-balance').textContent = `${bal} Birr`;
+            if (p) {
+                document.getElementById('header-player-name').textContent = p.name;
+                document.getElementById('home-name').textContent = p.name;
+                document.getElementById('home-avatar').textContent = (p.name || 'P').charAt(0).toUpperCase();
+            }
+            const badges = [];
+            if (appState.activeBonuses.coffee > 0) badges.push(`<span class="px-2.5 py-1 rounded-full bg-amber-950 border border-amber-500/50 text-amber-300 text-[10px] font-black">☕ ቡና: +${appState.activeBonuses.coffee} Birr</span>`);
+            if (appState.activeBonuses.beer > 0) badges.push(`<span class="px-2.5 py-1 rounded-full bg-yellow-950 border border-yellow-500/50 text-yellow-300 text-[10px] font-black">🍺 ቢራ: +${appState.activeBonuses.beer} Birr</span>`);
+            const lobbyBonus = document.getElementById('lobby-bonus-badges');
+            lobbyBonus.classList.toggle('hidden', badges.length === 0);
+            lobbyBonus.innerHTML = badges.join('');
+
+            if (activeScreen === 'arena') { if (autoMark) autoDaub(); renderArena(); }
+        }
+
+        if (syncChannel) {
+            syncChannel.onmessage = (e) => {
+                if (e.data?.type === 'state_update' && e.data.state) {
+                    appState = Object.assign(getDefaultState(), e.data.state);
+                    refreshAllLiveUI();
+                }
+            };
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedFb = localStorage.getItem('tokyo_bingo_fb_url');
+            if (savedFb) appState.firebaseUrl = savedFb;
+            applyTranslations();
+            refreshAllLiveUI();
+            startCloudSyncLoop();
+            navigateTo(getCurrentPlayer() ? 'home' : 'auth');
+            if (window.location.hash === '#admin' || new URLSearchParams(window.location.search).get('admin') === '1') {
+                openAdminPinModal();
+            }
+        });
+    </script>
+</body>
+</html>
