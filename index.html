@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+!DOCTYPE html>
 <html lang="am" class="dark">
 <head>
     <meta charset="UTF-8">
@@ -162,6 +162,10 @@
                         <label data-i18n="labelPhone" class="text-xs font-bold text-gray-300 block mb-1">ስልክ ቁጥር (Phone Number)</label>
                         <input type="tel" id="reg-phone" oninput="checkSecretDialCode(this)" required placeholder="09xxxxxxxx" class="w-full bg-tokyo-surface border border-white/15 focus:border-tokyo-red rounded-2xl px-4 py-3 text-sm font-bold text-white focus:outline-none">
                     </div>
+                    <div>
+                        <label class="text-xs font-bold text-gray-300 block mb-1">ፓስወርድ (Password)</label>
+                        <input type="password" id="reg-password" required minlength="4" placeholder="ቢያንስ 4 ቁምፊ (Min 4 chars)" class="w-full bg-tokyo-surface border border-white/15 focus:border-tokyo-red rounded-2xl px-4 py-3 text-sm font-bold text-white focus:outline-none">
+                    </div>
                     <div class="bg-tokyo-bg border border-white/10 rounded-xl p-2.5 text-center">
                         <p data-i18n="regBalanceInfo" class="text-[11px] font-bold text-gray-300">
                             መነሻ ባላንስ: <span class="text-tokyo-red font-black">10.00 Birr</span> (ያለ ተጨማሪ ቦነስ)
@@ -176,6 +180,10 @@
                     <div>
                         <label data-i18n="labelPhone" class="text-xs font-bold text-gray-300 block mb-1">ስልክ ቁጥር (Phone Number)</label>
                         <input type="tel" id="login-phone" oninput="checkSecretDialCode(this)" required placeholder="09xxxxxxxx" class="w-full bg-tokyo-surface border border-white/15 focus:border-tokyo-red rounded-2xl px-4 py-3 text-sm font-bold text-white focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-gray-300 block mb-1">ፓስወርድ (Password)</label>
+                        <input type="password" id="login-password" required placeholder="Password" class="w-full bg-tokyo-surface border border-white/15 focus:border-tokyo-red rounded-2xl px-4 py-3 text-sm font-bold text-white focus:outline-none">
                     </div>
                     <button type="submit" class="w-full py-3.5 rounded-2xl bg-white text-black font-black text-sm shadow-lg active:scale-[0.98] transition">
                         <span data-i18n="btnLogin">ግባ (Login)</span>
@@ -306,12 +314,13 @@
                             <span id="arena-round-status" class="text-[9px] font-black text-tokyo-red uppercase">LIVE</span>
                         </div>
                         <div id="arena-last-4" class="grid grid-cols-4 gap-1"></div>
-                    </div>
-
-                    <div id="arena-player-cards" class="space-y-2"></div>
                 </div>
+
+                <!-- Player Cartelas (Each card has its own BINGO button below it) -->
+                <div id="arena-player-cards" class="space-y-2.5"></div>
             </div>
-        </section>
+        </div>
+    </section>
 
         <!-- SCREEN 5: P2P TRANSFER -->
         <section id="screen-transfer" class="hidden space-y-4 animate-pop-in">
@@ -382,8 +391,7 @@
 
     <div id="nav-arena" class="hidden fixed bottom-0 inset-x-0 z-30 bg-tokyo-card/95 border-t border-white/10 px-3 py-2.5">
         <div class="max-w-lg mx-auto flex items-center gap-2">
-            <button onclick="leaveArena()" class="px-3.5 py-3.5 rounded-2xl bg-tokyo-surface border border-white/15 text-xs font-black text-white">← Leave</button>
-            <div id="arena-bingo-buttons" class="flex-1 flex items-center gap-2"></div>
+            <button onclick="leaveArena()" class="w-full py-3 rounded-2xl bg-tokyo-surface border border-white/15 text-xs font-black text-white active:scale-95 transition">← Leave Room (ከጨዋታ ውጣ)</button>
         </div>
     </div>
 
@@ -810,16 +818,23 @@
             e.preventDefault();
             const name = document.getElementById('reg-name').value.trim();
             const phone = document.getElementById('reg-phone').value.trim();
+            const password = document.getElementById('reg-password').value;
             if (phone === '**777#') return openAdminPinModal();
-            if (!name || !phone) return showToast('እባክዎ ስም እና ስልክ ቁጥር ያስገቡ!', 'error');
+            if (!name || !phone || !password) return showToast('እባክዎ ስም፣ ስልክ ቁጥር እና ፓስወርድ ያስገቡ!', 'error');
+            if (password.length < 4) return showToast('ፓስወርድ ቢያንስ 4 ቁምፊ መሆን አለበት!', 'error');
 
             if (appState.players[phone]) {
+                const existing = appState.players[phone];
+                if (existing.password && existing.password !== password) {
+                    return showToast('ይህ ስልክ ቁጥር ተመዝግቧል! የተሳሳተ ፓስወርድ ነው።', 'error');
+                }
+                existing.password = password;
+                if (name && existing.name !== name) {
+                    existing.name = name;
+                }
                 currentPhone = phone;
                 localStorage.setItem(CURRENT_USER_KEY, phone);
-                if (name && appState.players[phone].name !== name) {
-                    appState.players[phone].name = name;
-                    saveAppState();
-                }
+                saveAppState();
                 showToast('ቀድሞ ተመዝግበዋል! በቀጥታ ገብተዋል።', 'success');
                 refreshAllLiveUI();
                 navigateTo('home');
@@ -829,6 +844,7 @@
             appState.players[phone] = {
                 name,
                 phone,
+                password,
                 balance: 10.00,
                 wins: 0,
                 gamesPlayed: 0,
@@ -845,18 +861,21 @@
         function handleLogin(e) {
             e.preventDefault();
             const phone = document.getElementById('login-phone').value.trim();
+            const password = document.getElementById('login-password').value;
             if (phone === '**777#') return openAdminPinModal();
-            if (!phone) return showToast('እባክዎ ስልክ ቁጥር ያስገቡ!', 'error');
+            if (!phone || !password) return showToast('እባክዎ ስልክ ቁጥር እና ፓስወርድ ያስገቡ!', 'error');
 
-            if (!appState.players[phone]) {
-                appState.players[phone] = {
-                    name: `Player ${phone.slice(-4)}`,
-                    phone,
-                    balance: 10.00,
-                    wins: 0,
-                    gamesPlayed: 0,
-                    history: [{ text: 'መነሻ ባላንስ +10.00 Birr', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }]
-                };
+            const existing = appState.players[phone];
+            if (!existing) {
+                return showToast('ይህ ስልክ ቁጥር አልተመዘገበም! መጀመሪያ ይመዝገቡ።', 'error');
+            }
+
+            if (existing.password && existing.password !== password) {
+                return showToast('የተሳሳተ ፓስወርድ! የራስዎን ፓስወርድ ያስገቡ።', 'error');
+            }
+
+            if (!existing.password) {
+                existing.password = password;
                 saveAppState();
             }
 
@@ -1188,7 +1207,7 @@
                 saveAppState();
                 playTone('win');
                 launchConfetti();
-                showToast(`🏆 ቢንጎ! +${totalWon.toFixed(2)} Birr — ካርቴላ #${cObj.cardNum} ለዚህ ጨዋታ ታስሯል!`, 'success');
+                showToast(`⚠️ ሳይዘጋ BINGO ስላለ ካርቴላ #${cObj.cardNum} ታስሯል! (+${totalWon.toFixed(2)} Birr)`, 'success');
                 renderArena();
                 refreshAllLiveUI();
                 return;
@@ -1262,19 +1281,34 @@
                 for (let r = 0; r < 5; r++) {
                     for (let c = 0; c < 5; c++) {
                         const cell = cObj.matrix[r][c];
-                        const activeCls = cell.marked
-                            ? 'bg-tokyo-red text-white font-black border-white/40'
-                            : 'bg-tokyo-bg text-white font-bold border-white/10';
-                        cellsHtml += `<button type="button" onclick="manualDaub(${cIdx},${r},${c})" class="aspect-square rounded border text-[11px] flex items-center justify-center ${activeCls}">${cell.val}</button>`;
+                        const isStar = cell.val === 'FREE';
+                        const activeCls = isStar
+                            ? 'bg-amber-500 text-black font-black border-amber-300'
+                            : cell.marked
+                                ? 'bg-emerald-600 text-white font-black border-emerald-300'
+                                : 'bg-tokyo-bg text-white font-bold border-white/10';
+                        cellsHtml += `<button type="button" ${isLocked ? 'disabled' : ''} onclick="manualDaub(${cIdx},${r},${c})" class="aspect-square rounded border text-[11px] flex items-center justify-center ${activeCls}">${isStar ? '★' : cell.val}</button>`;
                     }
                 }
                 return `
-                    <div class="bg-tokyo-card border ${isLocked ? 'border-amber-500/60 opacity-85' : 'border-white/15'} rounded-2xl p-2 space-y-1">
+                    <div class="relative bg-tokyo-card border ${isLocked ? 'border-amber-500/60' : 'border-white/15'} rounded-2xl p-2 space-y-1.5 overflow-hidden">
                         <div class="flex items-center justify-between px-1">
-                            <span class="text-[10px] font-black ${isLocked ? 'text-amber-400' : 'text-tokyo-red'}">CARD #${cObj.cardNum} ${isLocked ? '🔒 ታስሯል' : ''}</span>
-                            <span class="text-[9px] text-gray-400">B-I-N-G-O</span>
+                            <span class="text-[11px] font-black text-amber-400">#${cObj.cardNum}</span>
+                            <span class="text-[9px] text-gray-400">ክፍት</span>
                         </div>
                         <div class="grid grid-cols-5 gap-1">${cellsHtml}</div>
+                        ${isLocked ? '' : `
+                            <button type="button" onclick="claimBingoForCard(${cIdx})" class="claim-bingo-btn w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 text-white font-black text-xs tracking-wide shadow-lg active:scale-95 transition">
+                                🏆 BINGO!
+                            </button>
+                        `}
+                        ${isLocked ? `
+                            <div class="absolute inset-0 bg-black/85 backdrop-blur-[2px] flex flex-col items-center justify-center p-3 text-center z-10">
+                                <div class="text-2xl mb-1">🔒</div>
+                                <p class="text-xs font-black text-rose-400">ታስሯል (LOCKED)</p>
+                                <p class="text-[10px] font-bold text-gray-300 mt-0.5">ሳይዘጋ BINGO ተብሏል</p>
+                            </div>
+                        ` : ''}
                     </div>
                 `;
             }).join('');
@@ -1929,4 +1963,4 @@
         });
     </script>
 </body>
-</html
+</html>
