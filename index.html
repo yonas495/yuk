@@ -1,1599 +1,711 @@
-
-<html lang="am" class="dark">
+<!DOCTYPE html>
+<html lang="am">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>TOKYO BINGO</title>
-    <!-- Telegram WebApp SDK -->
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & Noto Sans Ethiopic -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+Ethiopic:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOKYO BINGO</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --panel: #151821;
+      --panel-2: #1c202c;
+      --border: #282d3e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --orange: #f59e0b;
+      --pink: #ec4899;
+      --green: #16a34a;
+      --red: #dc2626;
+      --yellow: #eab308;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 10px;
+    }
+    .app { max-width: 720px; margin: 0 auto; }
 
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'Noto Sans Ethiopic', 'sans-serif'],
-                    },
-                    colors: {
-                        tokyo: {
-                            bg: '#0a0a0a',
-                            card: '#141414',
-                            surface: '#1d1d20',
-                            border: '#2c2c30',
-                            red: '#e11d48',
-                            crimson: '#dc2626',
-                            darkred: '#991b1b',
-                        }
-                    },
-                    animation: {
-                        'pop-in': 'popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
-                        'pulse-red': 'pulseRed 2s infinite',
-                        'shake': 'shake 0.35s ease-in-out',
-                    },
-                    keyframes: {
-                        popIn: {
-                            '0%': { transform: 'scale(0.92)', opacity: '0' },
-                            '100%': { transform: 'scale(1)', opacity: '1' },
-                        },
-                        pulseRed: {
-                            '0%, 100%': { boxShadow: '0 0 15px rgba(225, 29, 72, 0.45)' },
-                            '50%': { boxShadow: '0 0 28px rgba(220, 38, 38, 0.85)' },
-                        },
-                        shake: {
-                            '0%, 100%': { transform: 'translateX(0)' },
-                            '25%': { transform: 'translateX(-6px)' },
-                            '75%': { transform: 'translateX(6px)' },
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    /* Top Header */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 12px; margin-bottom: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .tb-logo {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, #f97316, #ef4444);
+      display: grid; place-items: center; font-weight: 900; font-size: 16px; color: #fff;
+      flex-shrink: 0;
+    }
+    .brand-sub { font-size: 11px; color: #fb923c; font-weight: 600; }
+    .brand-title { font-size: 15px; font-weight: 900; letter-spacing: 0.4px; }
+    .balance-box {
+      background: #12151e; border: 1px solid #3f3622;
+      border-radius: 12px; padding: 6px 12px; text-align: right;
+    }
+    .balance-label { font-size: 10px; color: var(--muted); }
+    .balance-val { font-size: 14px; font-weight: 900; color: #facc15; }
 
-    <style>
-        * {
-            -webkit-tap-highlight-color: transparent;
-            user-select: none;
-        }
-        body {
-            background-color: #064e24;
-            color: #ffffff;
-            overflow-x: hidden;
-        }
-        #confetti-canvas {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 120;
-        }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    </style>
+    /* Alert Banner */
+    .alert-banner {
+      background: rgba(127, 29, 29, 0.72); border: 1px solid #ef4444;
+      color: #fecaca; border-radius: 12px; padding: 10px 12px;
+      font-size: 13px; font-weight: 700; margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .info-banner {
+      background: rgba(30, 58, 138, 0.45); border: 1px solid #3b82f6;
+      color: #dbeafe; border-radius: 12px; padding: 9px 12px;
+      font-size: 12px; font-weight: 700; margin-bottom: 10px;
+    }
+
+    /* Controls & Panels */
+    .panel {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; margin-bottom: 10px;
+    }
+    input, select, button {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: none; font-size: 13px;
+    }
+    input, select {
+      background: #0d1017; color: #fff; border: 1px solid var(--border); margin-bottom: 8px;
+    }
+    button { cursor: pointer; font-weight: 800; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > * { flex: 1 1 0; }
+    .btn-bingo {
+      background: linear-gradient(90deg, #f59e0b, #f97316, #ec4899);
+      color: #fff; font-size: 14px; letter-spacing: 0.3px;
+      padding: 11px; border-radius: 10px; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);
+    }
+    .btn-dark { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-red { background: #b91c1c; color: #fff; }
+
+    /* Arena Split Layout (Left: 1-75 Master Board, Right: Cartelas) */
+    .arena-grid {
+      display: grid;
+      grid-template-columns: 165px 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+    @media (max-width: 480px) {
+      .arena-grid { grid-template-columns: 142px 1fr; gap: 8px; }
+    }
+
+    /* Master Board (5 columns x 15 rows like original screenshot) */
+    .master-wrap {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 8px;
+    }
+    .master-cols {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px;
+    }
+    .m-head {
+      text-align: center; font-size: 11px; font-weight: 900; padding: 4px 0;
+      border-radius: 6px; margin-bottom: 3px; color: #fff;
+    }
+    .m-b { background: #2563eb; }
+    .m-i { background: #7c3aed; }
+    .m-n { background: #db2777; }
+    .m-g { background: #059669; }
+    .m-o { background: #d97706; }
+
+    .m-cell {
+      aspect-ratio: 1; display: grid; place-items: center;
+      font-size: 10px; font-weight: 700; border-radius: 5px;
+      background: #202430; color: #cbd5e1;
+    }
+    .m-cell.called {
+      background: #dc2626; color: #fff; font-weight: 900;
+      box-shadow: 0 0 8px rgba(220, 38, 38, 0.55);
+    }
+
+    /* Cartela Card */
+    .cartelas-col { display: flex; flex-direction: column; gap: 10px; }
+    .cartela-card {
+      position: relative;
+      background: #171a23; border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px; overflow: hidden;
+    }
+    .cartela-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 8px; font-size: 12px; font-weight: 800;
+    }
+    .cartela-id { color: #facc15; }
+    .cartela-status { color: #cbd5e1; font-size: 11px; }
+    .cartela-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+      margin-bottom: 10px;
+    }
+    .c-cell {
+      aspect-ratio: 1.08; display: grid; place-items: center;
+      background: #222633; border: 1px solid #2e3447;
+      border-radius: 7px; font-size: 12px; font-weight: 700; color: #f1f5f9;
+    }
+    .c-cell.daubed {
+      background: #16a34a; border-color: #22c55e; color: #fff; font-weight: 900;
+    }
+    .c-cell.free {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: #fbbf24; color: #fff; font-size: 14px;
+    }
+
+    /* Locked Overlay */
+    .locked-overlay {
+      position: absolute; inset: 0;
+      background: rgba(13, 15, 20, 0.88);
+      backdrop-filter: blur(2px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 12px; z-index: 4;
+    }
+    .lock-icon { font-size: 28px; margin-bottom: 6px; }
+    .lock-title { color: #f87171; font-size: 13px; font-weight: 900; }
+    .lock-sub { color: #cbd5e1; font-size: 11px; margin-top: 3px; }
+
+    /* Lobby Picker */
+    .picker-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .picker-btn {
+      background: #1c202c; color: #facc15; border: 1px solid #333a4f;
+      padding: 12px; border-radius: 10px; font-weight: 800;
+    }
+    .picker-btn.mine { background: #16a34a; color: #fff; border-color: #22c55e; }
+    .picker-btn.taken { background: #27272a; color: #71717a; border-color: #3f3f46; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
+      display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 50;
+    }
+    .modal-card {
+      width: 100%; max-width: 390px; background: var(--panel);
+      border: 1px solid #f59e0b; border-radius: 16px; padding: 16px; text-align: center;
+    }
+    .hidden { display: none !important; }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col bg-tokyo-bg text-white antialiased">
-
-    <!-- Confetti Overlay -->
-    <canvas id="confetti-canvas"></canvas>
-
-    <!-- Toast Notifications -->
-    <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-[110] w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
-
-    <!-- ================= TOP HEADER ================= -->
-    <header id="app-header" class="hidden sticky top-0 z-40 bg-[#053b1b]/95 backdrop-blur-md border-b border-emerald-400/20 px-3 py-2.5 shadow-lg">
-        <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-tokyo-red to-tokyo-darkred flex items-center justify-center font-black text-base tracking-tighter shadow-md shadow-tokyo-red/30 border border-white/20">
-                    TB
-                </div>
-                <div>
-                    <span class="font-black text-sm tracking-wide text-white block leading-tight">TOKYO BINGO</span>
-                    <p id="header-player-name" class="text-[11px] text-gray-400 truncate max-w-[110px]">Player</p>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-1.5">
-                <button type="button" onclick="openWalletModal('deposit')" class="flex items-center gap-1.5 bg-tokyo-surface hover:bg-neutral-800 border border-tokyo-red/60 px-2.5 py-1.5 rounded-full active:scale-95 transition">
-                    <span class="w-2 h-2 rounded-full bg-tokyo-red animate-pulse"></span>
-                    <span id="header-balance-display" class="text-xs font-extrabold text-white">10.00</span>
-                    <span class="text-[10px] font-bold text-gray-300">Birr</span>
-                    <span class="text-[10px] font-black px-1.5 rounded-full bg-tokyo-red text-white">+</span>
-                </button>
-
-                <button type="button" id="lang-toggle-btn" onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-xl bg-white text-black font-black text-xs hover:bg-gray-200 active:scale-95 transition">
-                    EN
-                </button>
-
-                <button type="button" onclick="toggleSound()" class="p-2 rounded-xl bg-tokyo-surface border border-white/15 text-white active:scale-95 transition">
-                    <span id="sound-icon" class="text-xs">🔊</span>
-                </button>
-            </div>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="tb-logo">TB</div>
+        <div>
+          <div id="greetText" class="brand-sub">ሰላም፡ እንኳን ደህና መጡ</div>
+          <div class="brand-title">TOKYO BINGO</div>
         </div>
-    </header>
-
-    <!-- ================= MAIN VIEWPORT ================= -->
-    <main class="flex-1 w-full max-w-lg mx-auto px-3 pt-4 pb-24">
-
-        <!-- SCREEN 0: AUTH (REGISTER & LOGIN) -->
-        <section id="screen-auth" class="min-h-[85vh] flex flex-col justify-center animate-pop-in">
-            <div class="bg-tokyo-card border border-white/15 rounded-3xl p-6 shadow-2xl space-y-5 relative overflow-hidden">
-                <div class="flex justify-end">
-                    <button type="button" onclick="toggleLanguage()" class="px-3 py-1 rounded-xl bg-white text-black font-black text-xs active:scale-95 transition">
-                        <span id="auth-lang-btn">EN</span>
-                    </button>
-                </div>
-
-                <div class="text-center space-y-2">
-                    <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-tokyo-red to-tokyo-darkred flex items-center justify-center font-black text-2xl text-white shadow-[0_0_25px_rgba(225,29,72,0.5)] border-2 border-white/20">
-                        TB
-                    </div>
-                    <h1 class="text-2xl font-black tracking-wider text-white">TOKYO BINGO</h1>
-                    <p data-i18n="authSubtitle" class="text-xs text-gray-400">ይመዝገቡ ወይም በስልክ ቁጥርዎ ይግቡ</p>
-                </div>
-
-                <div class="grid grid-cols-2 gap-1.5 bg-tokyo-bg p-1 rounded-2xl border border-white/10">
-                    <button type="button" id="auth-tab-register" onclick="switchAuthTab('register')" class="py-2.5 rounded-xl bg-tokyo-red text-white font-black text-xs transition">
-                        <span data-i18n="tabRegister">ምዝገባ (Register)</span>
-                    </button>
-                    <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')" class="py-2.5 rounded-xl text-gray-400 font-bold text-xs transition">
-                        <span data-i18n="tabLogin">መግቢያ (Login)</span>
-                    </button>
-                </div>
-
-                <form id="form-register" onsubmit="handleRegister(event)" class="space-y-3.5">
-                    <div>
-                        <label data-i18n="labelFullName" class="text-xs font-bold text-gray-300 block mb-1">ሙሉ ስም (Full Name)</label>
-                        <input type="text" id="reg-name" required placeholder="e.g. Yonas Abebe" class="w-full bg-tokyo-surface border border-white/15 focus:border-tokyo-red rounded-2xl px-4 py-3 text-sm font-bold text-white focus:outline-none">
-                    </div>
-                    <div>
-                        <label data-i18n="labelPhone" class="text-xs font-bold text-gray-300 block mb-1">ስልክ ቁጥር (Phone Number)</label>
-                        <input type="tel" id="reg-phone" oninput="checkSecretDialCode(this)" required placeholder="09xxxxxxxx" class="w-full bg-tokyo-surface border border-white/15 focus:border-tokyo-red rounded-2xl px-4 py-3 text-sm font-bold text-white focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="text-xs font-bold text-gray-300 block mb-1">ፓስወርድ (Password)</label>
-                        <input type="password" id="reg-password" required minlength="4" placeholder="ቢያንስ 4 ቁምፊ (Min 4 chars)" class="w-full bg-tokyo-surface border border-white/15 focus:border-tokyo-red rounded-2xl px-4 py-3 text-sm font-bold text-white focus:outline-none">
-                    </div>
-                    <div class="bg-tokyo-bg border border-white/10 rounded-xl p-2.5 text-center">
-                        <p class="text-[11px] font-bold text-gray-300">
-                            መነሻ ባላንስ: <span class="text-tokyo-red font-black">10.00 Birr</span>
-                        </p>
-                    </div>
-                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-tokyo-red hover:bg-rose-500 text-white font-black text-sm shadow-lg active:scale-[0.98] transition">
-                        <span data-i18n="btnRegister">ተመዝግበህ ግባ (Register & Play)</span>
-                    </button>
-                </form>
-
-                <form id="form-login" onsubmit="handleLogin(event)" class="hidden space-y-3.5">
-                    <div>
-                        <label data-i18n="labelPhone" class="text-xs font-bold text-gray-300 block mb-1">ስልክ ቁጥር (Phone Number)</label>
-                        <input type="tel" id="login-phone" oninput="checkSecretDialCode(this)" required placeholder="09xxxxxxxx" class="w-full bg-tokyo-surface border border-white/15 focus:border-tokyo-red rounded-2xl px-4 py-3 text-sm font-bold text-white focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="text-xs font-bold text-gray-300 block mb-1">ፓስወርድ (Password)</label>
-                        <input type="password" id="login-password" required placeholder="Password" class="w-full bg-tokyo-surface border border-white/15 focus:border-tokyo-red rounded-2xl px-4 py-3 text-sm font-bold text-white focus:outline-none">
-                    </div>
-                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-white text-black font-black text-sm shadow-lg active:scale-[0.98] transition">
-                        <span data-i18n="btnLogin">ግባ (Login)</span>
-                    </button>
-                </form>
-            </div>
-        </section>
-
-        <!-- SCREEN 1: HOME DASHBOARD -->
-        <section id="screen-home" class="hidden space-y-4 animate-pop-in">
-            <div class="bg-tokyo-card border border-white/15 rounded-2xl p-3 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <div id="home-avatar" class="w-10 h-10 rounded-full bg-tokyo-red text-white font-black text-base flex items-center justify-center border border-white/20">P</div>
-                    <div>
-                        <p data-i18n="welcomeBack" class="text-[11px] text-gray-400">እንኳን ደህና መጡ</p>
-                        <p id="home-name" class="text-sm font-black text-white">Player</p>
-                    </div>
-                </div>
-                <button type="button" onclick="logoutPlayer()" class="px-3 py-1.5 rounded-xl bg-tokyo-surface border border-white/15 text-xs font-bold text-gray-300 hover:text-white active:scale-95 transition">
-                    <span data-i18n="btnLogout">ውጣ</span>
-                </button>
-            </div>
-
-            <div class="bg-tokyo-card border border-white/15 rounded-3xl p-6 text-center space-y-5 shadow-2xl">
-                <div>
-                    <p data-i18n="yourBalance" class="text-xs font-bold text-gray-400 uppercase tracking-wider">ያለዎት ባላንስ (YOUR BALANCE)</p>
-                    <p class="text-4xl font-black text-white mt-1"><span id="home-balance">10.00</span> <span class="text-lg text-tokyo-red">Birr</span></p>
-                </div>
-
-                <div class="grid grid-cols-3 gap-2 text-center">
-                    <div class="bg-tokyo-bg border border-white/10 rounded-2xl p-2.5">
-                        <span class="text-lg block mb-1">💵</span>
-                        <span data-i18n="step1" class="text-[10px] font-bold text-gray-300">መወራረጃ ይምረጡ</span>
-                    </div>
-                    <div class="bg-tokyo-bg border border-white/10 rounded-2xl p-2.5">
-                        <span class="text-lg block mb-1">🃏</span>
-                        <span data-i18n="step2" class="text-[10px] font-bold text-gray-300">እስከ 2 ካርድ</span>
-                    </div>
-                    <div class="bg-tokyo-bg border border-white/10 rounded-2xl p-2.5">
-                        <span class="text-lg block mb-1">🏆</span>
-                        <span data-i18n="step3" class="text-[10px] font-bold text-gray-300">BINGO! ይበሉ</span>
-                    </div>
-                </div>
-
-                <button type="button" onclick="navigateTo('bet-select')" class="w-full py-4 rounded-2xl bg-tokyo-red hover:bg-rose-500 text-white font-black text-base tracking-wide shadow-[0_0_25px_rgba(225,29,72,0.5)] border border-white/20 active:scale-[0.98] transition">
-                    <span data-i18n="playBingoBtn">Play Bingo (ጨዋታ ጀምር)</span>
-                </button>
-            </div>
-        </section>
-
-        <!-- SCREEN 2: SELECT BET ROOMS -->
-        <section id="screen-bet-select" class="hidden space-y-4 animate-pop-in">
-            <div class="flex items-center justify-between">
-                <button type="button" onclick="navigateTo('home')" class="px-3 py-2 rounded-xl bg-tokyo-card border border-white/15 text-xs font-black text-white">
-                    ← <span data-i18n="btnBack">ተመለስ</span>
-                </button>
-                <h2 data-i18n="selectBetTitle" class="text-base font-black text-white">መወራረጃ ይምረጡ</h2>
-                <div class="w-12"></div>
-            </div>
-            <div id="bet-rooms-container" class="space-y-3"></div>
-        </section>
-
-        <!-- SCREEN 3: 1–200 CARTELA LOBBY -->
-        <section id="screen-lobby" class="hidden space-y-3 animate-pop-in">
-            <div class="bg-[#053b1b] border border-emerald-400/25 rounded-2xl p-2 flex items-center justify-between gap-1.5">
-                <button type="button" onclick="navigateTo('bet-select')" class="px-2.5 py-1.5 rounded-xl bg-amber-400 text-black font-black text-xs">
-                    ← back
-                </button>
-                <div class="px-3 py-1 rounded-xl bg-rose-600 text-white font-black text-sm">
-                    <span id="lobby-countdown">40</span>
-                </div>
-                <div class="px-3 py-1 rounded-xl bg-[#064e24] border border-emerald-300/30">
-                    <span id="lobby-stake-val" class="text-sm font-black text-amber-300">5</span>
-                    <span class="text-[10px] font-bold text-gray-200"> Birr</span>
-                </div>
-                <label class="flex items-center gap-1.5 bg-[#064e24] px-2.5 py-1.5 rounded-xl cursor-pointer">
-                    <span class="text-[10px] font-bold text-gray-100">Automatic</span>
-                    <input type="checkbox" id="lobby-automark-checkbox" checked onchange="toggleAutoMark(this.checked)" class="accent-emerald-400 w-3.5 h-3.5">
-                </label>
-            </div>
-
-            <div id="lobby-bonus-badges" class="hidden flex items-center justify-center gap-2 pt-1 flex-wrap"></div>
-
-            <div class="flex items-center justify-between px-1 text-xs">
-                <span class="font-bold text-gray-300" data-i18n="pickUpToTwo">እስከ 2 ካርቴላ ይምረጡ (1–200)</span>
-                <span id="lobby-selected-info" class="font-black text-tokyo-red">0 / 2</span>
-            </div>
-
-            <div class="bg-tokyo-card border border-white/10 rounded-2xl p-2 max-h-[55vh] overflow-y-auto">
-                <div id="lobby-cards-grid" class="grid grid-cols-10 gap-1"></div>
-            </div>
-        </section>
-
-        <!-- SCREEN 4: ACTIVE BINGO ARENA -->
-        <section id="screen-arena" class="hidden space-y-2.5 animate-pop-in">
-            <!-- Top Live Score Strip -->
-            <div class="bg-white text-black rounded-2xl px-3 py-2 grid grid-cols-3 text-center border-2 border-tokyo-red shadow-lg">
-                <div>
-                    <span class="text-[9px] font-extrabold text-gray-500 uppercase block" data-i18n="derashShort">ደራሽ (PRIZE)</span>
-                    <span id="arena-derash-val" class="text-sm font-black text-tokyo-red">0 Birr</span>
-                </div>
-                <div class="border-x border-gray-200">
-                    <span class="text-[9px] font-extrabold text-gray-500 uppercase block" data-i18n="calledShort">የተጠሩ (CALLED)</span>
-                    <span id="arena-called-count" class="text-sm font-black text-black">0 / 75</span>
-                </div>
-                <div>
-                    <span class="text-[9px] font-extrabold text-gray-500 uppercase block">LAST #</span>
-                    <span id="arena-last-num" class="text-sm font-black text-tokyo-red">--</span>
-                </div>
-            </div>
-
-            <div id="arena-bonus-strip" class="hidden flex items-center justify-center gap-2 flex-wrap"></div>
-
-            <!-- Split Grid: Left Master Board | Right Last Called + Cartelas -->
-            <div class="grid grid-cols-12 gap-2 items-start">
-                <!-- Master Board (1-75) -->
-                <div class="col-span-5 bg-tokyo-card border border-white/15 rounded-2xl p-1.5">
-                    <div class="grid grid-cols-5 gap-0.5 mb-1 text-center font-black text-[10px]">
-                        <div class="bg-tokyo-red text-white py-0.5 rounded">B</div>
-                        <div class="bg-white text-black py-0.5 rounded">I</div>
-                        <div class="bg-tokyo-red text-white py-0.5 rounded">N</div>
-                        <div class="bg-white text-black py-0.5 rounded">G</div>
-                        <div class="bg-tokyo-red text-white py-0.5 rounded">O</div>
-                    </div>
-                    <div id="arena-master-board" class="grid grid-cols-5 gap-0.5 text-[10px]"></div>
-                </div>
-
-                <!-- Player Side -->
-                <div class="col-span-7 space-y-2">
-                    <div class="bg-tokyo-card border border-white/15 rounded-2xl p-2 text-center">
-                        <div class="flex items-center justify-between mb-1 px-1">
-                            <span class="text-[10px] font-bold text-gray-400">Last Called</span>
-                            <span class="text-[9px] font-black text-tokyo-red uppercase flex items-center gap-1">
-                                <span class="w-1.5 h-1.5 rounded-full bg-tokyo-red animate-pulse"></span> LIVE
-                            </span>
-                        </div>
-                        <div id="arena-last-4" class="grid grid-cols-4 gap-1"></div>
-                    </div>
-
-                    <!-- Player Cartelas (Each has its own BINGO button & lock overlay) -->
-                    <div id="arena-player-cards" class="space-y-2.5"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- SCREEN 5: P2P TRANSFER -->
-        <section id="screen-transfer" class="hidden space-y-4 animate-pop-in">
-            <div class="flex items-center justify-between">
-                <button type="button" onclick="navigateTo('home')" class="px-3 py-2 rounded-xl bg-tokyo-card border border-white/15 text-xs font-black text-white">←</button>
-                <h2 data-i18n="transferTitle" class="text-base font-black text-white">⇄ ገንዘብ ማስተላለፊያ</h2>
-                <div class="w-10"></div>
-            </div>
-
-            <div class="bg-tokyo-card border border-white/15 rounded-3xl p-5 space-y-3.5">
-                <div class="bg-tokyo-bg border border-white/10 rounded-xl p-3 text-center">
-                    <span class="text-xs text-gray-400">Balance: </span>
-                    <span id="transfer-balance" class="text-sm font-black text-tokyo-red">10.00 Birr</span>
-                </div>
-                <input type="tel" id="transfer-phone" oninput="checkSecretDialCode(this)" placeholder="Recipient Phone (09xxxxxxxx)" class="w-full bg-tokyo-surface border border-white/15 rounded-xl px-4 py-3 text-sm font-bold text-white focus:outline-none focus:border-tokyo-red">
-                <input type="number" id="transfer-amount" min="10" placeholder="Amount (Birr)" class="w-full bg-tokyo-surface border border-white/15 rounded-xl px-4 py-3 text-sm font-black text-white focus:outline-none focus:border-tokyo-red">
-                <button type="button" onclick="submitP2PTransfer()" class="w-full py-3.5 rounded-2xl bg-tokyo-red text-white font-black text-sm shadow-lg active:scale-95 transition">
-                    <span data-i18n="btnSendTransfer">ላክ (Send)</span>
-                </button>
-            </div>
-        </section>
-
-        <!-- SCREEN 6: LEADERBOARD -->
-        <section id="screen-leaders" class="hidden space-y-4 animate-pop-in">
-            <div class="flex items-center justify-between">
-                <button type="button" onclick="navigateTo('home')" class="px-3 py-2 rounded-xl bg-tokyo-card border border-white/15 text-xs font-black text-white">←</button>
-                <h2 data-i18n="leadersTitle" class="text-base font-black text-white">🏆 መሪዎች ሰንጠረዥ</h2>
-                <div class="w-10"></div>
-            </div>
-            <div id="leaderboard-container" class="space-y-2"></div>
-        </section>
-
-    </main>
-
-    <!-- ================= BOTTOM NAVIGATION BARS ================= -->
-    <nav id="nav-home" class="hidden fixed bottom-0 inset-x-0 z-30 bg-tokyo-card/95 backdrop-blur-md border-t border-white/10 px-2 py-2">
-        <div class="max-w-lg mx-auto grid grid-cols-5 gap-1 text-center">
-            <button type="button" onclick="openWalletModal('withdraw')" class="py-1 rounded-xl hover:bg-tokyo-surface">
-                <span class="text-lg block">💸</span>
-                <span class="text-[10px] font-bold text-gray-300" data-i18n="navWithdraw">Withdraw</span>
-            </button>
-            <button type="button" onclick="openWalletModal('deposit')" class="py-1 rounded-xl hover:bg-tokyo-surface">
-                <span class="text-lg block">👛</span>
-                <span class="text-[10px] font-bold text-gray-300" data-i18n="navDeposit">Deposit</span>
-            </button>
-            <button type="button" onclick="navigateTo('transfer')" class="py-1 rounded-xl hover:bg-tokyo-surface">
-                <span class="text-lg block">⇄</span>
-                <span class="text-[10px] font-bold text-gray-300" data-i18n="navTransfer">Transfer</span>
-            </button>
-            <button type="button" onclick="navigateTo('leaders')" class="py-1 rounded-xl hover:bg-tokyo-surface">
-                <span class="text-lg block">🏆</span>
-                <span class="text-[10px] font-bold text-gray-300" data-i18n="navLeaders">Leaders</span>
-            </button>
-            <button type="button" onclick="openRulesModal()" class="py-1 rounded-xl hover:bg-tokyo-surface">
-                <span class="text-lg block">❓</span>
-                <span class="text-[10px] font-bold text-gray-300" data-i18n="navRules">Rules</span>
-            </button>
+      </div>
+      <div class="row" style="flex:0 0 auto;gap:6px;">
+        <button class="btn-dark" style="width:auto;padding:7px 9px;" onclick="toggleAudio()" id="audioBtn">🔊</button>
+        <div class="balance-box">
+          <div class="balance-label">ቀሪ ሂሳብ</div>
+          <div id="balanceText" class="balance-val">0.00 Birr</div>
         </div>
-    </nav>
-
-    <div id="nav-lobby" class="hidden fixed bottom-0 inset-x-0 z-30 bg-tokyo-card/95 border-t border-white/10 px-3 py-2.5">
-        <div class="max-w-lg mx-auto grid grid-cols-3 gap-2">
-            <button type="button" onclick="navigateTo('bet-select')" class="py-3 rounded-xl bg-tokyo-surface text-white font-black text-xs border border-white/15">Leave</button>
-            <button type="button" onclick="renderLobby()" class="py-3 rounded-xl bg-white text-black font-black text-xs">Refresh</button>
-            <button type="button" id="lobby-start-btn" onclick="startGame()" disabled class="py-3 rounded-xl bg-tokyo-red disabled:bg-neutral-800 disabled:text-gray-500 text-white font-black text-xs">Start</button>
-        </div>
+      </div>
     </div>
 
-    <div id="nav-arena" class="hidden fixed bottom-0 inset-x-0 z-30 bg-tokyo-card/95 border-t border-white/10 px-3 py-2.5">
-        <div class="max-w-lg mx-auto flex items-center gap-2">
-            <button type="button" onclick="leaveArena()" class="w-full py-3 rounded-2xl bg-tokyo-surface border border-white/15 text-xs font-black text-white active:scale-95 transition">← Leave Room (ከጨዋታ ውጣ)</button>
-        </div>
+    <div id="alertBanner" class="alert-banner hidden"></div>
+    <div id="modeBanner" class="info-banner hidden"></div>
+
+    <div id="authPanel" class="panel">
+      <h3 style="margin:0 0 6px;">መግቢያ / ምዝገባ</h3>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+        ሌላ ሰው በአካውንትዎ እንዳይገባ ስልክ እና ፓስወርድ ያስፈልጋል።
+      </div>
+      <input id="phoneInput" type="tel" placeholder="ስልክ ቁጥር (ምሳሌ 0911223344)" />
+      <input id="passInput" type="password" placeholder="ፓስወርድ (ቢያንስ 4 ቁምፊ)" />
+      <button class="btn-bingo" onclick="loginUser()">ግባ / ተመዝገብ</button>
     </div>
 
-    <!-- ================= WALLET MODAL ================= -->
-    <div id="wallet-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-tokyo-card border-t-2 sm:border border-white/15 rounded-t-3xl sm:rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 space-y-4 animate-pop-in">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h2 class="text-lg font-black text-white">ቦርሳ (Wallet)</h2>
-                    <p class="text-xs text-gray-400">Balance: <span id="wallet-balance" class="font-black text-tokyo-red">10.00 Birr</span></p>
-                </div>
-                <button type="button" onclick="closeWalletModal()" class="w-8 h-8 rounded-full bg-tokyo-surface text-gray-300 font-bold">✕</button>
-            </div>
-
-            <div class="grid grid-cols-2 gap-1.5 bg-tokyo-bg p-1 rounded-2xl border border-white/10">
-                <button type="button" id="wallet-tab-deposit" onclick="switchWalletTab('deposit')" class="py-2 rounded-xl bg-tokyo-red text-white font-black text-xs">Deposit</button>
-                <button type="button" id="wallet-tab-withdraw" onclick="switchWalletTab('withdraw')" class="py-2 rounded-xl text-gray-400 font-bold text-xs">Withdraw</button>
-            </div>
-
-            <div id="pane-deposit" class="space-y-3">
-                <div class="grid grid-cols-2 gap-2">
-                    <button type="button" onclick="setDepositMethod('Telebirr')" id="dep-btn-Telebirr" class="p-2.5 rounded-xl bg-tokyo-red/20 border-2 border-tokyo-red text-left">
-                        <span class="text-xs font-black text-white block">Telebirr (ቴሌብር)</span>
-                        <span class="text-[10px] text-gray-300">0941084017</span>
-                    </button>
-                    <button type="button" onclick="setDepositMethod('CBE')" id="dep-btn-CBE" class="p-2.5 rounded-xl bg-tokyo-surface border border-white/15 text-left">
-                        <span class="text-xs font-black text-white block">CBE (ሲቢኢ)</span>
-                        <span class="text-[10px] text-gray-300">0941084017</span>
-                    </button>
-                </div>
-
-                <div class="bg-tokyo-bg border border-white/15 rounded-2xl p-3 flex items-center justify-between">
-                    <div>
-                        <span id="dep-acc-label" class="text-[10px] font-black text-tokyo-red block">TELEBIRR</span>
-                        <span class="text-xs text-gray-300 block">ስም / Name: <strong class="text-white">Yonas</strong></span>
-                        <span class="text-sm font-black text-white">0941084017</span>
-                    </div>
-                    <button type="button" onclick="copyPhone('0941084017')" class="px-3 py-1.5 rounded-lg bg-white text-black font-black text-[11px]">Copy</button>
-                </div>
-
-                <input type="number" id="dep-amount" min="10" placeholder="Amount (Birr)" class="w-full bg-tokyo-surface border border-white/15 rounded-xl px-3.5 py-2.5 text-sm font-black text-white focus:outline-none focus:border-tokyo-red">
-                <input type="text" id="dep-ref" placeholder="SMS Transaction ID" class="w-full bg-tokyo-surface border border-white/15 rounded-xl px-3.5 py-2.5 text-sm font-black uppercase text-white focus:outline-none focus:border-tokyo-red">
-                <button type="button" onclick="submitDeposit()" class="w-full py-3 rounded-2xl bg-tokyo-red text-white font-black text-sm">የገንዘብ ማስገቢያ ጥያቄ ላክ</button>
-            </div>
-
-            <div id="pane-withdraw" class="hidden space-y-3">
-                <div class="grid grid-cols-2 gap-2">
-                    <button type="button" onclick="setWithdrawMethod('Telebirr')" class="wit-btn p-2 rounded-xl bg-tokyo-red/20 border-2 border-tokyo-red text-xs font-black text-white" data-m="Telebirr">Telebirr</button>
-                    <button type="button" onclick="setWithdrawMethod('CBE')" class="wit-btn p-2 rounded-xl bg-tokyo-surface border border-white/15 text-xs font-bold text-gray-300" data-m="CBE">CBE</button>
-                    <button type="button" onclick="setWithdrawMethod('Abyssinia')" class="wit-btn p-2 rounded-xl bg-tokyo-surface border border-white/15 text-xs font-bold text-gray-300" data-m="Abyssinia">Abyssinia</button>
-                    <button type="button" onclick="setWithdrawMethod('Awash')" class="wit-btn p-2 rounded-xl bg-tokyo-surface border border-white/15 text-xs font-bold text-gray-300" data-m="Awash">Awash</button>
-                </div>
-                <input type="number" id="wit-amount" min="20" placeholder="Amount (Birr)" class="w-full bg-tokyo-surface border border-white/15 rounded-xl px-3.5 py-2.5 text-sm font-black text-white">
-                <input type="text" id="wit-account" placeholder="Account / Phone Number" class="w-full bg-tokyo-surface border border-white/15 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white">
-                <input type="text" id="wit-name" placeholder="Account Holder Name" class="w-full bg-tokyo-surface border border-white/15 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white">
-                <button type="button" onclick="submitWithdraw()" class="w-full py-3 rounded-2xl bg-white text-black font-black text-sm">ገንዘብ ወጪ ጠይቅ</button>
-            </div>
+    <div id="gamePanel" class="hidden">
+      <div class="panel" style="padding:10px;">
+        <div class="row" style="margin-bottom:8px;">
+          <button class="btn-green" style="padding:9px;" onclick="openWalletModal('deposit')">Deposit (50+)</button>
+          <button class="btn-dark" style="padding:9px;" onclick="openWalletModal('withdraw')">Withdraw (150+)</button>
+          <select id="betSelect" style="margin:0;padding:9px;" onchange="changeBet()">
+            <option value="10">10 Birr</option>
+            <option value="20">20 Birr</option>
+            <option value="50">50 Birr</option>
+            <option value="100">100 Birr</option>
+          </select>
         </div>
-    </div>
-
-    <!-- ================= RULES MODAL ================= -->
-    <div id="rules-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3">
-        <div class="bg-tokyo-card border border-white/15 rounded-3xl max-w-md w-full max-h-[85vh] overflow-y-auto p-5 space-y-4 animate-pop-in">
-            <div class="flex items-center justify-between">
-                <h2 class="text-base font-black text-white">የማሸነፊያ መስመሮች (Winning Lines)</h2>
-                <button type="button" onclick="closeRulesModal()" class="w-8 h-8 rounded-full bg-tokyo-surface text-gray-300 font-bold">✕</button>
-            </div>
-            <div class="grid grid-cols-2 gap-3 text-center">
-                <div class="bg-tokyo-surface p-2.5 rounded-2xl border border-white/10">
-                    <p class="text-[11px] font-black text-white mb-1.5">አግድም (Horizontal)</p>
-                    <div id="rule-h" class="grid grid-cols-5 gap-0.5 max-w-[110px] mx-auto"></div>
-                </div>
-                <div class="bg-tokyo-surface p-2.5 rounded-2xl border border-white/10">
-                    <p class="text-[11px] font-black text-white mb-1.5">ቀጥታ (Vertical)</p>
-                    <div id="rule-v" class="grid grid-cols-5 gap-0.5 max-w-[110px] mx-auto"></div>
-                </div>
-                <div class="bg-tokyo-surface p-2.5 rounded-2xl border border-white/10">
-                    <p class="text-[11px] font-black text-white mb-1.5">ሰያፍ (Diagonal)</p>
-                    <div id="rule-d" class="grid grid-cols-5 gap-0.5 max-w-[110px] mx-auto"></div>
-                </div>
-                <div class="bg-tokyo-surface p-2.5 rounded-2xl border border-white/10">
-                    <p class="text-[11px] font-black text-white mb-1.5">4 ማዕዘን (Corners)</p>
-                    <div id="rule-c" class="grid grid-cols-5 gap-0.5 max-w-[110px] mx-auto"></div>
-                </div>
-            </div>
-            <button type="button" onclick="closeRulesModal()" class="w-full py-3 rounded-2xl bg-tokyo-red text-white font-black text-xs">ገባኝ! (Got It)</button>
+        <div class="row">
+          <div style="background:#0d1017;border:1px solid var(--border);border-radius:9px;padding:7px 10px;text-align:center;">
+            <span style="font-size:11px;color:var(--muted);">የተጠራ:</span>
+            <strong id="lastCall" style="color:#facc15;font-size:14px;margin-left:4px;">--</strong>
+          </div>
+          <button id="startBtn" class="btn-bingo" style="padding:8px;" onclick="startMatch()">Start</button>
+          <button class="btn-dark" style="padding:8px;" onclick="leaveMatch()">Leave</button>
+          <button class="btn-red" style="padding:8px;" onclick="resetRound('manual')">Reset</button>
         </div>
-    </div>
+      </div>
 
-    <!-- ================= ADMIN PIN MODAL ================= -->
-    <div id="admin-pin-modal" class="hidden fixed inset-0 z-[90] bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="bg-tokyo-card border border-tokyo-red/60 rounded-3xl max-w-xs w-full p-6 text-center space-y-4 animate-pop-in">
-            <h3 class="text-base font-black text-white">🔐 Admin Access</h3>
-            <input type="password" id="admin-pin-input" maxlength="8" placeholder="Enter PIN" class="w-full bg-tokyo-surface border border-white/20 rounded-2xl px-4 py-3 text-center text-lg font-black tracking-widest text-white focus:outline-none focus:border-tokyo-red">
-            <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="closeAdminPinModal()" class="py-2.5 rounded-xl bg-tokyo-surface text-gray-300 font-bold text-xs">Cancel</button>
-                <button type="button" onclick="verifyAdminPin()" class="py-2.5 rounded-xl bg-tokyo-red text-white font-black text-xs">Unlock</button>
-            </div>
+      <div id="lobbyPanel" class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-size:13px;">ካርቴላ ምረጥ (Round #<span id="roundNum">1</span>)</strong>
+          <span id="countdownVal" style="font-size:12px;color:#facc15;font-weight:800;">40s</span>
         </div>
-    </div>
+        <div id="pickerGrid" class="picker-grid"></div>
+      </div>
 
-    <!-- ================= ADMIN CONSOLE MODAL ================= -->
-    <div id="admin-panel-modal" class="hidden fixed inset-0 z-[95] bg-black/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
-        <div class="bg-tokyo-card border border-tokyo-red/50 rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
-            <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between bg-tokyo-bg">
-                <div>
-                    <h2 class="text-sm font-black text-white">TOKYO BINGO — Admin Control</h2>
-                    <p class="text-[10px] text-tokyo-red font-bold">Owner-Only Hidden Console</p>
-                </div>
-                <button type="button" onclick="closeAdminPanel()" class="w-8 h-8 rounded-full bg-tokyo-surface text-gray-300 font-bold">✕</button>
-            </div>
-
-            <div class="grid grid-cols-5 gap-1 p-2 bg-tokyo-bg border-b border-white/10 text-[10px] font-black">
-                <button type="button" onclick="switchAdminTab('game')" id="adm-tab-game" class="py-2 rounded-lg bg-tokyo-red text-white">Game</button>
-                <button type="button" onclick="switchAdminTab('bonus')" id="adm-tab-bonus" class="py-2 rounded-lg bg-tokyo-surface text-gray-300">☕/🍺 Bonus</button>
-                <button type="button" onclick="switchAdminTab('payments')" id="adm-tab-payments" class="py-2 rounded-lg bg-tokyo-surface text-gray-300">Payments</button>
-                <button type="button" onclick="switchAdminTab('players')" id="adm-tab-players" class="py-2 rounded-lg bg-tokyo-surface text-gray-300">Players</button>
-                <button type="button" onclick="switchAdminTab('settings')" id="adm-tab-settings" class="py-2 rounded-lg bg-tokyo-surface text-gray-300">Settings</button>
-            </div>
-
-            <div class="flex-1 overflow-y-auto p-4 space-y-4">
-                <div id="adm-pane-game" class="space-y-3">
-                    <div class="grid grid-cols-2 gap-2 text-left">
-                        <div class="bg-tokyo-bg border border-white/10 rounded-2xl p-2.5">
-                            <span class="text-[10px] text-gray-400 block">Approved Deposits</span>
-                            <span id="adm-total-deposits" class="text-sm font-black text-green-400">0.00 Birr</span>
-                        </div>
-                        <div class="bg-tokyo-bg border border-white/10 rounded-2xl p-2.5">
-                            <span class="text-[10px] text-gray-400 block">Approved Withdrawals</span>
-                            <span id="adm-total-withdrawals" class="text-sm font-black text-amber-400">0.00 Birr</span>
-                        </div>
-                    </div>
-
-                    <div class="bg-gradient-to-r from-tokyo-darkred/40 to-tokyo-bg border border-tokyo-red/60 rounded-2xl p-3 flex items-center justify-between">
-                        <div>
-                            <span class="text-[10px] font-bold text-gray-300 block">የሲስተሙ ጠቅላላ ትርፍ (System Profit)</span>
-                            <span id="adm-system-profit" class="text-xl font-black text-white">0.00 Birr</span>
-                        </div>
-                        <button type="button" onclick="adminResetProfit()" class="px-3 py-1.5 rounded-xl bg-tokyo-surface border border-white/15 text-[10px] font-bold text-gray-300 hover:text-white active:scale-95 transition">Reset</button>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="adminCallNext()" class="py-3 rounded-xl bg-tokyo-red text-white font-black text-xs">📢 Call Next #</button>
-                        <button type="button" onclick="adminResetRound()" class="py-3 rounded-xl bg-tokyo-surface border border-white/15 text-white font-black text-xs">🔄 Reset Round</button>
-                    </div>
-                    <div class="grid grid-cols-3 gap-2">
-                        <button type="button" onclick="adminStartAutoCall(2000)" class="py-2.5 rounded-xl bg-tokyo-red text-white font-black text-[11px]">Auto 2s ⚡</button>
-                        <button type="button" onclick="adminStartAutoCall(3000)" class="py-2.5 rounded-xl bg-white text-black font-black text-[11px]">Auto 3s</button>
-                        <button type="button" onclick="adminStartAutoCall(5000)" class="py-2.5 rounded-xl bg-white text-black font-black text-[11px]">Auto 5s</button>
-                    </div>
-                    <button type="button" onclick="stopAutoCall()" class="w-full py-2 rounded-xl bg-tokyo-surface border border-white/15 text-gray-300 font-black text-[11px]">Stop Auto-Call</button>
-                    <div class="bg-tokyo-bg border border-white/10 rounded-2xl p-3 space-y-2">
-                        <label class="text-xs font-bold text-gray-300 block">ኮሚሽን (System Commission %)</label>
-                        <div class="flex gap-2">
-                            <input type="number" id="adm-comm-input" min="0" max="50" class="flex-1 bg-tokyo-surface border border-white/15 rounded-xl px-3 py-2 text-sm font-black text-white">
-                            <button type="button" onclick="adminSaveCommission()" class="px-4 rounded-xl bg-tokyo-red text-white font-black text-xs">Save</button>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="adm-pane-bonus" class="hidden space-y-3">
-                    <div class="bg-tokyo-bg border border-white/10 rounded-2xl p-3 text-xs text-gray-300">
-                        እነዚህ ቦነሶች <strong>ከደራሽ (Prize Pool) ውጪ</strong> የሚጨመሩ ናቸው።
-                    </div>
-
-                    <div class="bg-tokyo-surface border border-amber-500/40 rounded-2xl p-3.5 space-y-2">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-black text-amber-400">☕ የቡና ቦነስ (Coffee Bonus)</span>
-                            <span id="adm-coffee-current" class="text-xs font-black text-white">0 Birr</span>
-                        </div>
-                        <div class="flex gap-2">
-                            <input type="number" id="adm-coffee-input" min="0" placeholder="Amount (Birr)" class="flex-1 bg-tokyo-bg border border-white/15 rounded-xl px-3 py-2 text-sm font-black text-white">
-                            <button type="button" onclick="adminAddBonus('coffee')" class="px-4 rounded-xl bg-amber-600 text-white font-black text-xs">Add</button>
-                            <button type="button" onclick="adminClearBonus('coffee')" class="px-3 rounded-xl bg-neutral-700 text-white font-bold text-xs">Clear</button>
-                        </div>
-                    </div>
-
-                    <div class="bg-tokyo-surface border border-yellow-500/40 rounded-2xl p-3.5 space-y-2">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-black text-yellow-400">🍺 የቢራ ቦነስ (Beer Bonus)</span>
-                            <span id="adm-beer-current" class="text-xs font-black text-white">0 Birr</span>
-                        </div>
-                        <div class="flex gap-2">
-                            <input type="number" id="adm-beer-input" min="0" placeholder="Amount (Birr)" class="flex-1 bg-tokyo-bg border border-white/15 rounded-xl px-3 py-2 text-sm font-black text-white">
-                            <button type="button" onclick="adminAddBonus('beer')" class="px-4 rounded-xl bg-yellow-600 text-white font-black text-xs">Add</button>
-                            <button type="button" onclick="adminClearBonus('beer')" class="px-3 rounded-xl bg-neutral-700 text-white font-bold text-xs">Clear</button>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="adm-pane-payments" class="hidden space-y-2.5">
-                    <h3 class="text-xs font-black text-gray-300">Pending Deposits & Withdrawals</h3>
-                    <div id="adm-payments-list" class="space-y-2"></div>
-                </div>
-
-                <div id="adm-pane-players" class="hidden space-y-2">
-                    <h3 class="text-xs font-black text-gray-300">Registered Players (<span id="adm-players-count">0</span>)</h3>
-                    <div id="adm-players-list" class="space-y-2"></div>
-                </div>
-
-                <div id="adm-pane-settings" class="hidden space-y-3">
-                    <div class="bg-tokyo-bg border border-white/10 rounded-2xl p-3 space-y-2">
-                        <label class="text-xs font-bold text-gray-300 block">Change Admin PIN</label>
-                        <input type="text" id="adm-new-pin" placeholder="New PIN" class="w-full bg-tokyo-surface border border-white/15 rounded-xl px-3 py-2 text-sm font-black text-white">
-                    </div>
-                    <div class="bg-tokyo-bg border border-white/10 rounded-2xl p-3 space-y-2">
-                        <label class="text-xs font-bold text-gray-300 block">Firebase Realtime DB URL</label>
-                        <input type="url" id="adm-firebase-url" placeholder="https://tokyo-bingo-bf7a4-default-rtdb.firebaseio.com" class="w-full bg-tokyo-surface border border-white/15 rounded-xl px-3 py-2 text-xs font-bold text-white">
-                    </div>
-                    <button type="button" onclick="adminSaveSettings()" class="w-full py-3 rounded-xl bg-tokyo-red text-white font-black text-xs">Save Settings</button>
-                </div>
-            </div>
+      <div class="arena-grid">
+        <div class="master-wrap">
+          <div class="master-cols" style="margin-bottom:4px;">
+            <div class="m-head m-b">B</div>
+            <div class="m-head m-i">I</div>
+            <div class="m-head m-n">N</div>
+            <div class="m-head m-g">G</div>
+            <div class="m-head m-o">O</div>
+          </div>
+          <div id="masterBoard" class="master-cols"></div>
         </div>
-    </div>
+        <div id="cartelasCol" class="cartelas-col"></div>
+      </div>
 
-    <!-- ================= WINNER / GAME OVER MODAL ================= -->
-    <div id="winner-modal" class="hidden fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-[#0f172a] border-2 border-amber-400/70 rounded-3xl max-w-sm w-full overflow-hidden text-center animate-pop-in shadow-2xl">
-            <div class="bg-gradient-to-r from-rose-700 to-red-600 px-4 py-3">
-                <h2 class="text-lg font-black text-white">😕 GAME OVER</h2>
-                <p id="win-pattern" class="text-xs font-bold text-amber-200">Winner announced!</p>
-            </div>
-            <div class="p-4 space-y-3">
-                <div class="text-xs font-black text-amber-300">🎯 Winning Card #<span id="win-card">1</span> — +<span id="win-derash">0</span> Birr</div>
-                <div id="win-board-preview" class="bg-[#064e24] border border-emerald-400/30 rounded-2xl p-2 grid grid-cols-5 gap-1 text-[11px] font-black"></div>
-                <div id="win-bonus-row" class="hidden text-xs font-black text-amber-400">☕/🍺 Bonuses: +<span id="win-bonus">0</span> Birr</div>
-                <div class="bg-black/40 border border-white/10 rounded-xl py-2 text-xs font-bold text-gray-300">
-                    Closing in <span id="win-countdown" class="text-amber-400 font-black">6</span> seconds...
-                </div>
-                <button type="button" onclick="closeWinnerModal()" class="w-full py-3 rounded-2xl bg-white text-black font-black text-sm">አዲስ ጨዋታ (New Round)</button>
-            </div>
+      <div class="panel" style="margin-top:10px;padding:10px;">
+        <div class="row">
+          <input id="adminCodeInput" type="password" placeholder="Admin (**777#)" style="margin:0;padding:8px;" />
+          <button class="btn-dark" style="flex:0 0 90px;padding:8px;" onclick="openAdmin()">Admin</button>
         </div>
+      </div>
     </div>
+  </div>
 
-    <!-- ================= CLEAN APPLICATION ENGINE ================= -->
-    <script>
-        // Telegram WebApp Init
-        const tg = window.Telegram?.WebApp;
-        if (tg) { tg.ready(); tg.expand(); }
+  <div id="walletModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 id="walletTitle" style="margin:0 0 6px;">Deposit</h3>
+      <div id="walletHint" style="font-size:12px;color:var(--muted);margin-bottom:10px;"></div>
+      <input id="walletAmount" type="number" min="1" placeholder="መጠን በብር (Birr)" />
+      <input id="walletRef" type="text" placeholder="Telebirr / CBE Reference" />
+      <div class="row">
+        <button class="btn-bingo" onclick="submitWallet()">አረጋግጥ</button>
+        <button class="btn-dark" onclick="closeWalletModal()">ዝጋ</button>
+      </div>
+    </div>
+  </div>
 
-        const STORAGE_KEY = 'tokyo_bingo_app_state_v2';
-        const CURRENT_USER_KEY = 'tokyo_bingo_current_phone';
-        const DEFAULT_FIREBASE_URL = 'https://tokyo-bingo-bf7a4-default-rtdb.firebaseio.com';
-        const syncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('tokyo_bingo_sync') : null;
+  <div id="winnerModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="font-size:36px;">🏆</div>
+      <h2 style="margin:6px 0;color:#facc15;">BINGO! ጨዋታው አልቋል</h2>
+      <div id="winnerDetails" style="font-size:13px;color:#e2e8f0;margin-bottom:10px;"></div>
+      <div id="winnerGrid" class="cartela-grid"></div>
+      <div id="winnerTimerText" style="font-size:12px;color:#fb923c;font-weight:800;margin-top:6px;">
+        በ 6 ሰከንድ ውስጥ አዲስ ዙር ይጀምራል...
+      </div>
+    </div>
+  </div>
 
-        function getDefaultState() {
-            return {
-                players: {},
-                rooms: {
-                    5:   { takenCards: [] },
-                    10:  { takenCards: [] },
-                    20:  { takenCards: [] },
-                    50:  { takenCards: [] },
-                    100: { takenCards: [] }
-                },
-                calledNumbers: [],
-                activeBonuses: { coffee: 0, beer: 0 },
-                commissionPercent: 20,
-                systemProfit: 0,
-                adminPin: '1234',
-                firebaseUrl: DEFAULT_FIREBASE_URL,
-                deposits: [],
-                withdrawals: []
-            };
-        }
+  <div id="adminModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="text-align:left;">
+      <h3 style="margin:0 0 8px;">Admin Console</h3>
+      <select id="intervalSelect" onchange="changeInterval()">
+        <option value="2000">2 Seconds</option>
+        <option value="3200" selected>3.2 Seconds</option>
+        <option value="5000">5 Seconds</option>
+      </select>
+      <div class="row" style="margin-bottom:8px;">
+        <button class="btn-bingo" onclick="resetRound('admin')">Force New Round</button>
+        <button class="btn-dark" onclick="closeAdmin()">ዝጋ</button>
+      </div>
+      <div id="txLog" style="max-height:140px;overflow:auto;font-size:11px;background:#0d1017;padding:8px;border-radius:8px;border:1px solid var(--border);"></div>
+    </div>
+  </div>
 
-        // App Runtime Variables
-        let appState = loadAppState();
-        let currentPhone = localStorage.getItem(CURRENT_USER_KEY) || null;
-        let currentLang = 'am';
-        let soundEnabled = true;
-        let activeScreen = 'auth';
-        let activeStake = 5;
-        let selectedCards = [];
-        let activeCartelas = [];
-        let autoMark = true;
-        let autoCallTimer = null;
-        let lobbyCountdownTimer = null;
-        let lobbySecondsLeft = 40;
-        let winnerCloseTimer = null;
-        let depositMethod = 'Telebirr';
-        let withdrawMethod = 'Telebirr';
-        let isPullingCloud = false;
-        let cloudSyncTimer = null;
-        let lastLocalMutationTime = 0;
+  <script>
+    const DB_URL = "https://tokyo-bingo-bf7a4-default-rtdb.firebaseio.com";
+    const MIN_DEPOSIT = 50;
+    const MIN_WITHDRAW = 150;
+    const ADMIN_PIN = "1234";
 
-        // ---------- Storage & Cloud Sync ----------
-        function loadAppState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return getDefaultState();
-                return Object.assign(getDefaultState(), JSON.parse(raw));
-            } catch (e) {
-                return getDefaultState();
-            }
-        }
+    const tg = window.Telegram?.WebApp;
+    if (tg) tg.expand();
 
-        function saveAppState() {
-            try {
-                lastLocalMutationTime = Date.now();
-                appState.updatedAt = lastLocalMutationTime;
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-                if (syncChannel) syncChannel.postMessage({ type: 'state_update', state: appState });
-                pushStateToCloud();
-            } catch (e) {}
-        }
+    const CARTELA_TEMPLATES = {
+      9:  [1,16,31,46,61, 4,19,34,49,64, 7,22,0,52,67, 10,25,40,55,70, 13,28,43,58,73],
+      19: [1,24,45,47,61, 4,26,34,58,74, 6,27,0,55,65, 15,20,35,59,67, 12,19,42,46,68],
+      23: [5,19,40,49,74, 2,30,33,50,64, 3,16,0,46,67, 10,21,45,55,63, 13,28,31,54,68]
+    };
 
-        function getCloudDbUrl() {
-            const raw = (appState.firebaseUrl || localStorage.getItem('tokyo_bingo_fb_url') || DEFAULT_FIREBASE_URL || '').trim().replace(/\/+$/, '');
-            if (!raw) return '';
-            const cleanUrl = raw.endsWith('.json') ? raw.slice(0, -5) : raw;
-            return `${cleanUrl}/tokyo_bingo_state.json`;
-        }
+    const state = {
+      user: null, bet: 10, roundId: 1, status: "lobby", called: [], owners: {},
+      myCartelas: [], lockedCartelas: {}, daubed: {}, winner: null,
+      callerTimer: null, syncTimer: null, lobbyTimer: null, winnerResetTimer: null,
+      countdown: 40, callIntervalMs: 3200, audioEnabled: true, walletMode: "deposit", transactions: []
+    };
 
-        async function pushStateToCloud() {
-            const endpoint = getCloudDbUrl();
-            if (!endpoint) return;
-            try {
-                await fetch(endpoint, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(appState)
-                });
-            } catch (e) {}
-        }
+    function showAlert(msg) {
+      const el = document.getElementById("alertBanner");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showAlert._t);
+      showAlert._t = setTimeout(() => el.classList.add("hidden"), 4500);
+    }
 
-        async function pullStateFromCloud() {
-            const endpoint = getCloudDbUrl();
-            if (!endpoint || isPullingCloud) return;
-            if (Date.now() - lastLocalMutationTime < 2200) return;
-            isPullingCloud = true;
-            try {
-                const res = await fetch(endpoint, { cache: 'no-store' });
-                if (!res.ok) return;
-                const remote = await res.json();
-                if (remote && typeof remote === 'object') {
-                    const fbUrl = appState.firebaseUrl || localStorage.getItem('tokyo_bingo_fb_url') || DEFAULT_FIREBASE_URL;
-                    const merged = Object.assign(getDefaultState(), remote);
-                    merged.players = Object.assign({}, getDefaultState().players, remote.players || {});
-                    merged.rooms = Object.assign({}, getDefaultState().rooms, remote.rooms || {});
-                    merged.activeBonuses = Object.assign({}, getDefaultState().activeBonuses, remote.activeBonuses || {});
-                    appState = merged;
-                    appState.firebaseUrl = fbUrl;
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-                    refreshAllLiveUI();
-                    if (!document.getElementById('admin-panel-modal').classList.contains('hidden')) {
-                        renderAdminData();
-                    }
-                }
-            } catch (e) {} finally {
-                isPullingCloud = false;
-            }
-        }
+    async function hashPass(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
 
-        function startCloudSyncLoop() {
-            if (cloudSyncTimer) clearInterval(cloudSyncTimer);
-            if (!getCloudDbUrl()) return;
-            pullStateFromCloud();
-            cloudSyncTimer = setInterval(pullStateFromCloud, 2000);
-        }
+    async function dbGet(path) {
+      try {
+        const res = await fetch(`${DB_URL}/${path}.json`);
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (_) { return null; }
+    }
 
-        // ---------- Audio & Voice ----------
-        function speakCalledNumber(letter, num) {
-            if (!soundEnabled || !('speechSynthesis' in window)) return;
-            try {
-                window.speechSynthesis.cancel();
-                const utter = new SpeechSynthesisUtterance(`${letter} ${num}`);
-                utter.lang = currentLang === 'am' ? 'am-ET' : 'en-US';
-                utter.rate = 0.98;
-                utter.volume = 1.0;
-                window.speechSynthesis.speak(utter);
-            } catch (e) {}
-        }
-
-        function toggleSound() {
-            soundEnabled = !soundEnabled;
-            document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
-        }
-
-        function playTone(type) {
-            if (!soundEnabled) return;
-            try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                const ctx = new AudioCtx();
-                if (type === 'win') {
-                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
-                        const osc = ctx.createOscillator();
-                        const gain = ctx.createGain();
-                        osc.connect(gain);
-                        gain.connect(ctx.destination);
-                        osc.frequency.value = freq;
-                        gain.gain.value = 0.1;
-                        const t = ctx.currentTime + i * 0.11;
-                        osc.start(t);
-                        osc.stop(t + 0.25);
-                    });
-                } else {
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.frequency.value = type === 'error' ? 190 : 520;
-                    gain.gain.value = type === 'error' ? 0.12 : 0.07;
-                    osc.start();
-                    osc.stop(ctx.currentTime + (type === 'error' ? 0.25 : 0.08));
-                }
-            } catch (e) {}
-        }
-
-        // ---------- Auth ----------
-        function getCurrentPlayer() {
-            if (currentPhone && appState.players[currentPhone]) return appState.players[currentPhone];
-            const saved = localStorage.getItem(CURRENT_USER_KEY);
-            if (saved && appState.players[saved]) {
-                currentPhone = saved;
-                return appState.players[saved];
-            }
-            return null;
-        }
-
-        function switchAuthTab(tab) {
-            const isReg = tab === 'register';
-            document.getElementById('form-register').classList.toggle('hidden', !isReg);
-            document.getElementById('form-login').classList.toggle('hidden', isReg);
-            document.getElementById('auth-tab-register').className = isReg
-                ? 'py-2.5 rounded-xl bg-tokyo-red text-white font-black text-xs transition'
-                : 'py-2.5 rounded-xl text-gray-400 font-bold text-xs transition';
-            document.getElementById('auth-tab-login').className = !isReg
-                ? 'py-2.5 rounded-xl bg-tokyo-red text-white font-black text-xs transition'
-                : 'py-2.5 rounded-xl text-gray-400 font-bold text-xs transition';
-        }
-
-        function handleRegister(e) {
-            e.preventDefault();
-            const name = document.getElementById('reg-name').value.trim();
-            const phone = document.getElementById('reg-phone').value.trim();
-            const password = document.getElementById('reg-password').value;
-            if (phone === '**777#') return openAdminPinModal();
-            if (!name || !phone || !password) return showToast('እባክዎ ስም፣ ስልክ እና ፓስወርድ ያስገቡ!', 'error');
-            if (password.length < 4) return showToast('ፓስወርድ ቢያንስ 4 ቁምፊ መሆን አለበት!', 'error');
-
-            if (appState.players[phone]) {
-                const existing = appState.players[phone];
-                if (existing.password && existing.password !== password) {
-                    return showToast('ይህ ስልክ ተመዝግቧል! የተሳሳተ ፓስወርድ።', 'error');
-                }
-                existing.password = password;
-                currentPhone = phone;
-                localStorage.setItem(CURRENT_USER_KEY, phone);
-                saveAppState();
-                navigateTo('home');
-                return showToast('እንኳን ደህና መጡ!', 'success');
-            }
-
-            appState.players[phone] = { name, phone, password, balance: 10.00, wins: 0, gamesPlayed: 0 };
-            currentPhone = phone;
-            localStorage.setItem(CURRENT_USER_KEY, phone);
-            saveAppState();
-            navigateTo('home');
-            showToast('በተሳካ ሁኔታ ተመዝግበዋል! (10.00 Birr)', 'success');
-        }
-
-        function handleLogin(e) {
-            e.preventDefault();
-            const phone = document.getElementById('login-phone').value.trim();
-            const password = document.getElementById('login-password').value;
-            if (phone === '**777#') return openAdminPinModal();
-            const existing = appState.players[phone];
-            if (!existing) return showToast('ይህ ስልክ ቁጥር አልተመዘገበም!', 'error');
-            if (existing.password && existing.password !== password) return showToast('የተሳሳተ ፓስወርድ!', 'error');
-            if (!existing.password) { existing.password = password; saveAppState(); }
-            currentPhone = phone;
-            localStorage.setItem(CURRENT_USER_KEY, phone);
-            navigateTo('home');
-            showToast('እንኳን ደህና መጡ!', 'success');
-        }
-
-        function logoutPlayer() {
-            currentPhone = null;
-            localStorage.removeItem(CURRENT_USER_KEY);
-            stopAutoCall();
-            navigateTo('auth');
-        }
-
-        function checkSecretDialCode(el) {
-            if (el && el.value.trim() === '**777#') {
-                el.value = '';
-                openAdminPinModal();
-            }
-        }
-
-        // ---------- Navigation ----------
-        function navigateTo(screen) {
-            activeScreen = screen;
-            ['auth', 'home', 'bet-select', 'lobby', 'arena', 'transfer', 'leaders'].forEach(s => {
-                const el = document.getElementById('screen-' + s);
-                if (el) el.classList.toggle('hidden', s !== screen);
-            });
-            const showHeader = screen !== 'auth' && !!getCurrentPlayer();
-            document.getElementById('app-header').classList.toggle('hidden', !showHeader);
-            document.getElementById('nav-home').classList.toggle('hidden', screen !== 'home');
-            document.getElementById('nav-lobby').classList.toggle('hidden', screen !== 'lobby');
-            document.getElementById('nav-arena').classList.toggle('hidden', screen !== 'arena');
-
-            if (screen === 'bet-select') renderBetRooms();
-            if (screen === 'lobby') renderLobby();
-            if (screen === 'arena') renderArena();
-            if (screen === 'leaders') renderLeaderboard();
-            refreshAllLiveUI();
-        }
-
-        // ---------- Rooms & Lobby ----------
-        function renderBetRooms() {
-            const stakes = [5, 10, 20, 50, 100];
-            document.getElementById('bet-rooms-container').innerHTML = stakes.map(stake => {
-                const takenCount = (appState.rooms[stake]?.takenCards || []).length;
-                return `
-                    <button type="button" onclick="selectStakeRoom(${stake})" class="w-full bg-tokyo-card hover:bg-tokyo-surface border border-white/15 hover:border-tokyo-red rounded-2xl p-4 flex items-center justify-between active:scale-[0.99] transition">
-                        <div class="text-left">
-                            <span class="text-lg font-black text-white block">${stake} Birr</span>
-                            <span class="text-[11px] text-gray-400">${takenCount} / 200 ካርቴላ ተይዟል</span>
-                        </div>
-                        <span class="px-4 py-2 rounded-xl bg-tokyo-red text-white font-black text-xs">ግባ (Join) →</span>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function selectStakeRoom(stake) {
-            activeStake = stake;
-            selectedCards = [];
-            navigateTo('lobby');
-        }
-
-        function renderLobby() {
-            document.getElementById('lobby-stake-val').textContent = activeStake;
-            startLobbyCountdown();
-            const taken = appState.rooms[activeStake]?.takenCards || [];
-            const takenSet = new Set(taken);
-            const grid = document.getElementById('lobby-cards-grid');
-            let html = '';
-            for (let n = 1; n <= 200; n++) {
-                const isTaken = takenSet.has(n);
-                const isSelected = selectedCards.includes(n);
-                const cls = isTaken
-                    ? 'bg-neutral-800 text-gray-500 border-neutral-700 cursor-not-allowed'
-                    : isSelected
-                        ? 'bg-tokyo-red text-white border-white font-black'
-                        : 'bg-tokyo-surface text-white border-white/10 hover:border-emerald-400/50';
-                html += `<button type="button" ${isTaken ? 'disabled' : ''} onclick="toggleLobbyCard(${n})" class="py-1.5 rounded-lg border text-[10px] font-bold transition ${cls}">${n}</button>`;
-            }
-            grid.innerHTML = html;
-            document.getElementById('lobby-selected-info').textContent = `${selectedCards.length} / 2`;
-            const startBtn = document.getElementById('lobby-start-btn');
-            if (startBtn) startBtn.disabled = selectedCards.length === 0;
-        }
-
-        function startLobbyCountdown() {
-            if (lobbyCountdownTimer) clearInterval(lobbyCountdownTimer);
-            lobbySecondsLeft = 40;
-            const el = document.getElementById('lobby-countdown');
-            if (el) el.textContent = lobbySecondsLeft;
-            lobbyCountdownTimer = setInterval(() => {
-                if (activeScreen !== 'lobby') {
-                    clearInterval(lobbyCountdownTimer);
-                    lobbyCountdownTimer = null;
-                    return;
-                }
-                lobbySecondsLeft -= 1;
-                if (el) el.textContent = Math.max(0, lobbySecondsLeft);
-                if (lobbySecondsLeft <= 0) {
-                    clearInterval(lobbyCountdownTimer);
-                    lobbyCountdownTimer = null;
-                    if (selectedCards.length > 0) {
-                        startGame();
-                    } else {
-                        navigateTo('arena');
-                        if (!autoCallTimer) adminStartAutoCall(3000);
-                    }
-                }
-            }, 1000);
-        }
-
-        function toggleLobbyCard(num) {
-            const idx = selectedCards.indexOf(num);
-            if (idx > -1) selectedCards.splice(idx, 1);
-            else {
-                if (selectedCards.length >= 2) return showToast('እስከ 2 ካርቴላ ብቻ መምረጥ ይችላሉ!', 'error');
-                selectedCards.push(num);
-            }
-            renderLobby();
-        }
-
-        function toggleAutoMark(val) {
-            autoMark = !!val;
-            if (autoMark) autoDaub();
-            refreshAllLiveUI();
-        }
-
-        // ---------- Game Engine ----------
-        function generateCartela(seed) {
-            const ranges = [[1,15],[16,30],[31,45],[46,60],[61,75]];
-            let s = seed * 9301 + 49297;
-            const nextRand = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
-            const cols = ranges.map(([min, max]) => {
-                const pool = [];
-                for (let n = min; n <= max; n++) pool.push(n);
-                for (let i = pool.length - 1; i > 0; i--) {
-                    const j = Math.floor(nextRand() * (i + 1));
-                    [pool[i], pool[j]] = [pool[j], pool[i]];
-                }
-                return pool.slice(0, 5);
-            });
-            const matrix = [];
-            for (let r = 0; r < 5; r++) {
-                const row = [];
-                for (let c = 0; c < 5; c++) {
-                    row.push(r === 2 && c === 2 ? { val: 'FREE', marked: true } : { val: cols[c][r], marked: false });
-                }
-                matrix.push(row);
-            }
-            return matrix;
-        }
-
-        function getLetter(n) {
-            if (n <= 15) return 'B';
-            if (n <= 30) return 'I';
-            if (n <= 45) return 'N';
-            if (n <= 60) return 'G';
-            return 'O';
-        }
-
-        function calculateDerash(stake) {
-            const takenCount = (appState.rooms[stake]?.takenCards || []).length;
-            const totalPool = Math.max(takenCount, selectedCards.length) * stake;
-            const commRate = Math.min(50, Math.max(0, Number(appState.commissionPercent) || 0)) / 100;
-            const commission = totalPool * commRate;
-            return { derash: Math.max(0, totalPool - commission), commission };
-        }
-
-        function startGame() {
-            const p = getCurrentPlayer();
-            const cost = selectedCards.length * activeStake;
-            if (!p || p.balance < cost) return showToast('በቂ ባላንስ የለዎትም!', 'error');
-
-            p.balance -= cost;
-            p.gamesPlayed = (p.gamesPlayed || 0) + 1;
-            if (!appState.rooms[activeStake]) appState.rooms[activeStake] = { takenCards: [] };
-            const set = new Set(appState.rooms[activeStake].takenCards || []);
-            selectedCards.forEach(n => set.add(n));
-            appState.rooms[activeStake].takenCards = Array.from(set);
-
-            activeCartelas = selectedCards.slice(0, 2).map(cardNum => ({
-                cardNum,
-                matrix: generateCartela(cardNum),
-                lockedForGame: false
-            }));
-
-            saveAppState();
-            navigateTo('arena');
-            if (autoMark) autoDaub();
-            renderArena();
-
-            if (!autoCallTimer) adminStartAutoCall(3000);
-        }
-
-        function leaveArena() {
-            stopAutoCall();
-            activeCartelas = [];
-            selectedCards = [];
-            navigateTo('bet-select');
-        }
-
-        function autoDaub() {
-            const calledSet = new Set(appState.calledNumbers);
-            activeCartelas.forEach(cObj => {
-                if (cObj.lockedForGame) return;
-                for (let r = 0; r < 5; r++) {
-                    for (let c = 0; c < 5; c++) {
-                        const cell = cObj.matrix[r][c];
-                        if (cell.val !== 'FREE' && calledSet.has(cell.val)) cell.marked = true;
-                    }
-                }
-            });
-        }
-
-        function manualDaub(cardIdx, r, c) {
-            const cObj = activeCartelas[cardIdx];
-            if (!cObj || cObj.lockedForGame) return;
-            const cell = cObj.matrix[r]?.[c];
-            if (!cell || cell.val === 'FREE') return;
-            if (!appState.calledNumbers.includes(cell.val)) {
-                return showToast(`ቁጥር ${cell.val} ገና አልተጠራም!`, 'error');
-            }
-            cell.marked = !cell.marked;
-            playTone('call');
-            renderArenaPlayerCards();
-        }
-
-        function checkWin(matrix) {
-            if (!matrix || matrix.length !== 5) return null;
-            for (let r = 0; r < 5; r++) if (matrix[r].every(cell => cell.marked)) return 'አግድም (Horizontal)';
-            for (let c = 0; c < 5; c++) if ([0,1,2,3,4].every(r => matrix[r][c].marked)) return 'ቀጥታ (Vertical)';
-            if ([0,1,2,3,4].every(i => matrix[i][i].marked)) return 'ሰያፍ (Diagonal)';
-            if ([0,1,2,3,4].every(i => matrix[i][4 - i].marked)) return 'ሰያፍ (Diagonal)';
-            if (matrix[0][0].marked && matrix[0][4].marked && matrix[4][0].marked && matrix[4][4].marked) return '4 ማዕዘን (4 Corners)';
-            return null;
-        }
-
-        function claimBingoForCard(cardIdx) {
-            const cObj = activeCartelas[cardIdx];
-            if (!cObj) return;
-            if (cObj.lockedForGame) return showToast(`ካርቴላ #${cObj.cardNum} ታስሯል!`, 'error');
-
-            const pat = checkWin(cObj.matrix);
-            if (pat) {
-                stopAutoCall();
-                const { derash, commission } = calculateDerash(activeStake);
-                const totalBonus = (Number(appState.activeBonuses.coffee) || 0) + (Number(appState.activeBonuses.beer) || 0);
-                const totalWon = derash + totalBonus;
-                const p = getCurrentPlayer();
-                if (p) {
-                    p.balance += totalWon;
-                    p.wins = (p.wins || 0) + 1;
-                }
-                appState.systemProfit = (appState.systemProfit || 0) + commission;
-                saveAppState();
-                playTone('win');
-                launchConfetti();
-
-                document.getElementById('win-pattern').textContent = pat;
-                document.getElementById('win-card').textContent = cObj.cardNum;
-                document.getElementById('win-derash').textContent = derash.toFixed(2);
-                const previewEl = document.getElementById('win-board-preview');
-                if (previewEl) {
-                    const headers = ['B','I','N','G','O'].map(h => `<div class="py-1 rounded bg-sky-500 text-white">${h}</div>`).join('');
-                    const cells = cObj.matrix.flat().map(cell => {
-                        const cls = cell.val === 'FREE' ? 'bg-amber-400 text-black' : cell.marked ? 'bg-emerald-500 text-white' : 'bg-white text-black';
-                        return `<div class="py-1.5 rounded ${cls}">${cell.val === 'FREE' ? 'FREE' : cell.val}</div>`;
-                    }).join('');
-                    previewEl.innerHTML = headers + cells;
-                }
-                const bonusRow = document.getElementById('win-bonus-row');
-                if (totalBonus > 0) {
-                    bonusRow.classList.remove('hidden');
-                    document.getElementById('win-bonus').textContent = totalBonus.toFixed(2);
-                } else {
-                    bonusRow.classList.add('hidden');
-                }
-                document.getElementById('winner-modal').classList.remove('hidden');
-                startWinnerAutoClose(6);
-                refreshAllLiveUI();
-                return;
-            }
-
-            // False BINGO: lock this cartela for the rest of the round
-            cObj.lockedForGame = true;
-            playTone('error');
-            showToast(`⚠️ ሳይዘጋ BINGO ስላለ ካርቴላ #${cObj.cardNum} ታስሯል!`, 'error');
-            renderArenaPlayerCards();
-        }
-
-        function startWinnerAutoClose(seconds = 6) {
-            if (winnerCloseTimer) clearInterval(winnerCloseTimer);
-            let left = seconds;
-            const el = document.getElementById('win-countdown');
-            if (el) el.textContent = left;
-            winnerCloseTimer = setInterval(() => {
-                left -= 1;
-                if (el) el.textContent = Math.max(0, left);
-                if (left <= 0) {
-                    clearInterval(winnerCloseTimer);
-                    winnerCloseTimer = null;
-                    closeWinnerModal();
-                }
-            }, 1000);
-        }
-
-        function closeWinnerModal() {
-            if (winnerCloseTimer) { clearInterval(winnerCloseTimer); winnerCloseTimer = null; }
-            document.getElementById('winner-modal').classList.add('hidden');
-            stopAutoCall();
-            appState.calledNumbers = [];
-            if (appState.rooms[activeStake]) appState.rooms[activeStake].takenCards = [];
-            activeCartelas = [];
-            selectedCards = [];
-            saveAppState();
-            navigateTo('bet-select');
-            showToast('ጨዋታው ዳግም ተጀምሯል! መወራረጃ ይምረጡ።', 'success');
-        }
-
-        function renderArena() {
-            const { derash } = calculateDerash(activeStake);
-            document.getElementById('arena-derash-val').textContent = `${derash.toFixed(0)} Birr`;
-            document.getElementById('arena-called-count').textContent = `${appState.calledNumbers.length} / 75`;
-            const lastNum = appState.calledNumbers[appState.calledNumbers.length - 1];
-            document.getElementById('arena-last-num').textContent = lastNum ? `${getLetter(lastNum)}-${lastNum}` : '--';
-
-            const bonusStrip = document.getElementById('arena-bonus-strip');
-            const badges = [];
-            if (appState.activeBonuses.coffee > 0) badges.push(`<span class="px-2.5 py-1 rounded-full bg-amber-950 border border-amber-500/50 text-amber-300 text-[10px] font-black">☕ ቡና: +${appState.activeBonuses.coffee} Birr</span>`);
-            if (appState.activeBonuses.beer > 0) badges.push(`<span class="px-2.5 py-1 rounded-full bg-yellow-950 border border-yellow-500/50 text-yellow-300 text-[10px] font-black">🍺 ቢራ: +${appState.activeBonuses.beer} Birr</span>`);
-            bonusStrip.classList.toggle('hidden', badges.length === 0);
-            bonusStrip.innerHTML = badges.join('');
-
-            const calledSet = new Set(appState.calledNumbers);
-            let boardHtml = '';
-            for (let r = 0; r < 15; r++) {
-                for (let c = 0; c < 5; c++) {
-                    const num = c * 15 + r + 1;
-                    boardHtml += `<div class="py-0.5 text-center rounded font-bold ${calledSet.has(num) ? 'bg-tokyo-red text-white font-black' : 'bg-tokyo-bg text-gray-400'}">${num}</div>`;
-                }
-            }
-            document.getElementById('arena-master-board').innerHTML = boardHtml;
-
-            const last4 = appState.calledNumbers.slice(-4).reverse();
-            document.getElementById('arena-last-4').innerHTML = [0,1,2,3].map(idx => {
-                const n = last4[idx];
-                return `<div class="py-1.5 rounded-lg text-[11px] font-black ${n ? 'bg-tokyo-red text-white' : 'bg-tokyo-bg text-gray-600'}">${n ? `${getLetter(n)}${n}` : '-'}</div>`;
-            }).join('');
-
-            renderArenaPlayerCards();
-        }
-
-        function renderArenaPlayerCards() {
-            const wrap = document.getElementById('arena-player-cards');
-            wrap.innerHTML = activeCartelas.map((cObj, cIdx) => {
-                const isLocked = !!cObj.lockedForGame;
-                let cellsHtml = '';
-                for (let r = 0; r < 5; r++) {
-                    for (let c = 0; c < 5; c++) {
-                        const cell = cObj.matrix[r][c];
-                        const isStar = cell.val === 'FREE';
-                        const cls = isStar
-                            ? 'bg-amber-500 text-black font-black border-amber-300'
-                            : cell.marked
-                                ? 'bg-emerald-600 text-white font-black border-emerald-300'
-                                : 'bg-tokyo-bg text-white font-bold border-white/10';
-                        cellsHtml += `<button type="button" ${isLocked ? 'disabled' : ''} onclick="manualDaub(${cIdx},${r},${c})" class="aspect-square rounded border text-[11px] flex items-center justify-center ${cls}">${isStar ? '★' : cell.val}</button>`;
-                    }
-                }
-                return `
-                    <div class="relative bg-tokyo-card border ${isLocked ? 'border-amber-500/60' : 'border-white/15'} rounded-2xl p-2 space-y-1.5 overflow-hidden">
-                        <div class="flex items-center justify-between px-1">
-                            <span class="text-[11px] font-black text-amber-400">#${cObj.cardNum}</span>
-                            <span class="text-[9px] text-gray-400">${isLocked ? 'ታስሯል' : 'ክፍት'}</span>
-                        </div>
-                        <div class="grid grid-cols-5 gap-1">${cellsHtml}</div>
-                        ${isLocked ? '' : `
-                            <button type="button" onclick="claimBingoForCard(${cIdx})" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 text-white font-black text-xs tracking-wide shadow-lg active:scale-95 transition">
-                                🏆 BINGO!
-                            </button>
-                        `}
-                        ${isLocked ? `
-                            <div class="absolute inset-0 bg-black/85 backdrop-blur-[2px] flex flex-col items-center justify-center p-3 text-center z-10">
-                                <div class="text-2xl mb-1">🔒</div>
-                                <p class="text-xs font-black text-rose-400">ታስሯል (LOCKED)</p>
-                                <p class="text-[10px] font-bold text-gray-300 mt-0.5">ሳይዘጋ BINGO ተብሏል</p>
-                            </div>
-                        ` : ''}
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // ---------- Wallet & Transfer ----------
-        function openWalletModal(tab = 'deposit') {
-            document.getElementById('wallet-modal').classList.remove('hidden');
-            switchWalletTab(tab);
-            refreshAllLiveUI();
-        }
-        function closeWalletModal() { document.getElementById('wallet-modal').classList.add('hidden'); }
-        function switchWalletTab(tab) {
-            const isDep = tab === 'deposit';
-            document.getElementById('pane-deposit').classList.toggle('hidden', !isDep);
-            document.getElementById('pane-withdraw').classList.toggle('hidden', isDep);
-            document.getElementById('wallet-tab-deposit').className = isDep ? 'py-2 rounded-xl bg-tokyo-red text-white font-black text-xs' : 'py-2 rounded-xl text-gray-400 font-bold text-xs';
-            document.getElementById('wallet-tab-withdraw').className = !isDep ? 'py-2 rounded-xl bg-tokyo-red text-white font-black text-xs' : 'py-2 rounded-xl text-gray-400 font-bold text-xs';
-        }
-        function setDepositMethod(method) {
-            depositMethod = method;
-            document.getElementById('dep-acc-label').textContent = method.toUpperCase();
-            ['Telebirr','CBE'].forEach(m => {
-                const btn = document.getElementById('dep-btn-' + m);
-                if (btn) btn.className = m === method ? 'p-2.5 rounded-xl bg-tokyo-red/20 border-2 border-tokyo-red text-left' : 'p-2.5 rounded-xl bg-tokyo-surface border border-white/15 text-left';
-            });
-        }
-        function setWithdrawMethod(method) {
-            withdrawMethod = method;
-            document.querySelectorAll('.wit-btn').forEach(btn => {
-                btn.className = btn.getAttribute('data-m') === method
-                    ? 'wit-btn p-2 rounded-xl bg-tokyo-red/20 border-2 border-tokyo-red text-xs font-black text-white'
-                    : 'wit-btn p-2 rounded-xl bg-tokyo-surface border border-white/15 text-xs font-bold text-gray-300';
-            });
-        }
-        function copyPhone(phone) {
-            try {
-                const t = document.createElement('input');
-                t.value = phone;
-                document.body.appendChild(t);
-                t.select();
-                document.execCommand('copy');
-                document.body.removeChild(t);
-                showToast(`Copied: ${phone}`, 'success');
-            } catch (e) { showToast(phone, 'success'); }
-        }
-        function submitDeposit() {
-            const p = getCurrentPlayer();
-            if (!p) return;
-            const amount = parseFloat(document.getElementById('dep-amount').value);
-            const ref = document.getElementById('dep-ref').value.trim();
-            if (!amount || amount < 10) return showToast('ቢያንስ 10 Birr ያስገቡ!', 'error');
-            if (!ref) return showToast('Transaction ID ያስገቡ!', 'error');
-            appState.deposits.unshift({ id: 'DEP-' + Date.now(), phone: p.phone, name: p.name, method: depositMethod, amount, ref, status: 'pending' });
-            saveAppState();
-            document.getElementById('dep-amount').value = '';
-            document.getElementById('dep-ref').value = '';
-            closeWalletModal();
-            showToast('የገንዘብ ማስገቢያ ጥያቄ ተልኳል!', 'success');
-        }
-        function submitWithdraw() {
-            const p = getCurrentPlayer();
-            if (!p) return;
-            const amount = parseFloat(document.getElementById('wit-amount').value);
-            const account = document.getElementById('wit-account').value.trim();
-            const holderName = document.getElementById('wit-name').value.trim();
-            if (!amount || amount < 20) return showToast('ቢያንስ 20 Birr ያስገቡ!', 'error');
-            if (p.balance < amount) return showToast('በቂ ባላንስ የለዎትም!', 'error');
-            if (!account || !holderName) return showToast('የአካውንት ቁጥር እና ስም ያስገቡ!', 'error');
-            p.balance -= amount;
-            appState.withdrawals.unshift({ id: 'WIT-' + Date.now(), phone: p.phone, name: p.name, method: withdrawMethod, amount, account, holderName, status: 'pending' });
-            saveAppState();
-            document.getElementById('wit-amount').value = '';
-            document.getElementById('wit-account').value = '';
-            document.getElementById('wit-name').value = '';
-            closeWalletModal();
-            refreshAllLiveUI();
-            showToast('የገንዘብ ማውጫ ጥያቄ ተልኳል!', 'success');
-        }
-        function submitP2PTransfer() {
-            const p = getCurrentPlayer();
-            if (!p) return;
-            const toPhone = document.getElementById('transfer-phone').value.trim();
-            if (toPhone === '**777#') { document.getElementById('transfer-phone').value = ''; return openAdminPinModal(); }
-            const amount = parseFloat(document.getElementById('transfer-amount').value);
-            if (!appState.players[toPhone]) return showToast('ተቀባዩ ስልክ አልተመዘገበም!', 'error');
-            if (toPhone === p.phone) return showToast('ለራስዎ ማስተላለፍ አይችሉም!', 'error');
-            if (!amount || amount < 10) return showToast('ቢያንስ 10 Birr ያስገቡ!', 'error');
-            if (p.balance < amount) return showToast('በቂ ባላንስ የለዎትም!', 'error');
-            p.balance -= amount;
-            appState.players[toPhone].balance += amount;
-            saveAppState();
-            document.getElementById('transfer-phone').value = '';
-            document.getElementById('transfer-amount').value = '';
-            refreshAllLiveUI();
-            showToast(`${amount} Birr ተላልፏል!`, 'success');
-        }
-
-        // ---------- Admin ----------
-        function openAdminPinModal() {
-            document.getElementById('admin-pin-input').value = '';
-            document.getElementById('admin-pin-modal').classList.remove('hidden');
-            setTimeout(() => document.getElementById('admin-pin-input').focus(), 50);
-        }
-        function closeAdminPinModal() { document.getElementById('admin-pin-modal').classList.add('hidden'); }
-        function verifyAdminPin() {
-            if (document.getElementById('admin-pin-input').value.trim() === appState.adminPin) {
-                closeAdminPinModal();
-                document.getElementById('adm-comm-input').value = appState.commissionPercent ?? 20;
-                document.getElementById('adm-firebase-url').value = appState.firebaseUrl || '';
-                renderAdminData();
-                switchAdminTab('game');
-                document.getElementById('admin-panel-modal').classList.remove('hidden');
-            } else showToast('የተሳሳተ PIN!', 'error');
-        }
-        function closeAdminPanel() { document.getElementById('admin-panel-modal').classList.add('hidden'); }
-        function switchAdminTab(tab) {
-            ['game','bonus','payments','players','settings'].forEach(t => {
-                document.getElementById('adm-pane-' + t).classList.toggle('hidden', t !== tab);
-                document.getElementById('adm-tab-' + t).className = t === tab ? 'py-2 rounded-lg bg-tokyo-red text-white' : 'py-2 rounded-lg bg-tokyo-surface text-gray-300';
-            });
-            renderAdminData();
-        }
-        function adminCallNext() {
-            if (appState.calledNumbers.length >= 75) return stopAutoCall();
-            const rem = [];
-            for (let n = 1; n <= 75; n++) if (!appState.calledNumbers.includes(n)) rem.push(n);
-            const next = rem[Math.floor(Math.random() * rem.length)];
-            appState.calledNumbers.push(next);
-            if (autoMark) autoDaub();
-            playTone('call');
-            speakCalledNumber(getLetter(next), next);
-            saveAppState();
-            refreshAllLiveUI();
-        }
-        function adminStartAutoCall(ms) {
-            stopAutoCall();
-            adminCallNext();
-            autoCallTimer = setInterval(adminCallNext, ms);
-        }
-        function stopAutoCall() {
-            if (autoCallTimer) { clearInterval(autoCallTimer); autoCallTimer = null; }
-        }
-        function adminResetRound() {
-            stopAutoCall();
-            appState.calledNumbers = [];
-            Object.keys(appState.rooms).forEach(k => { appState.rooms[k].takenCards = []; });
-            saveAppState();
-            refreshAllLiveUI();
-            showToast('ጨዋታው ዳግም ተጀምሯል!', 'success');
-        }
-        function adminSaveCommission() {
-            const val = parseFloat(document.getElementById('adm-comm-input').value);
-            if (isNaN(val) || val < 0 || val > 50) return showToast('0 - 50% ያስገቡ!', 'error');
-            appState.commissionPercent = val;
-            saveAppState();
-            refreshAllLiveUI();
-            showToast(`ኮሚሽን ${val}% ተቀምጧል!`, 'success');
-        }
-        function adminResetProfit() { appState.systemProfit = 0; saveAppState(); renderAdminData(); }
-        function adminAddBonus(type) {
-            const input = document.getElementById(`adm-${type}-input`);
-            const amt = parseFloat(input.value);
-            if (!amt || amt <= 0) return showToast('ትክክለኛ መጠን ያስገቡ!', 'error');
-            appState.activeBonuses[type] = (Number(appState.activeBonuses[type]) || 0) + amt;
-            input.value = '';
-            saveAppState(); renderAdminData(); refreshAllLiveUI();
-        }
-        function adminClearBonus(type) { appState.activeBonuses[type] = 0; saveAppState(); renderAdminData(); refreshAllLiveUI(); }
-        function adminApproveDeposit(id) {
-            const tx = appState.deposits.find(d => d.id === id);
-            if (!tx || tx.status !== 'pending') return;
-            tx.status = 'approved';
-            if (appState.players[tx.phone]) appState.players[tx.phone].balance += tx.amount;
-            saveAppState(); renderAdminData(); refreshAllLiveUI();
-        }
-        function adminRejectDeposit(id) {
-            const tx = appState.deposits.find(d => d.id === id);
-            if (!tx || tx.status !== 'pending') return;
-            tx.status = 'rejected'; saveAppState(); renderAdminData();
-        }
-        function adminApproveWithdrawal(id) {
-            const tx = appState.withdrawals.find(w => w.id === id);
-            if (!tx || tx.status !== 'pending') return;
-            tx.status = 'approved'; saveAppState(); renderAdminData();
-        }
-        function adminRejectWithdrawal(id) {
-            const tx = appState.withdrawals.find(w => w.id === id);
-            if (!tx || tx.status !== 'pending') return;
-            tx.status = 'rejected';
-            if (appState.players[tx.phone]) appState.players[tx.phone].balance += tx.amount;
-            saveAppState(); renderAdminData(); refreshAllLiveUI();
-        }
-        function adminSaveSettings() {
-            const newPin = document.getElementById('adm-new-pin').value.trim();
-            const fbUrl = document.getElementById('adm-firebase-url').value.trim();
-            if (newPin) appState.adminPin = newPin;
-            appState.firebaseUrl = fbUrl;
-            if (fbUrl) localStorage.setItem('tokyo_bingo_fb_url', fbUrl);
-            else localStorage.removeItem('tokyo_bingo_fb_url');
-            document.getElementById('adm-new-pin').value = '';
-            saveAppState(); startCloudSyncLoop();
-            showToast('Settings saved!', 'success');
-        }
-        function renderAdminData() {
-            const dep = appState.deposits.filter(d => d.status === 'approved').reduce((s, d) => s + Number(d.amount || 0), 0);
-            const wit = appState.withdrawals.filter(w => w.status === 'approved').reduce((s, w) => s + Number(w.amount || 0), 0);
-            document.getElementById('adm-total-deposits').textContent = `${dep.toFixed(2)} Birr`;
-            document.getElementById('adm-total-withdrawals').textContent = `${wit.toFixed(2)} Birr`;
-            document.getElementById('adm-system-profit').textContent = `${Number(appState.systemProfit || 0).toFixed(2)} Birr`;
-            document.getElementById('adm-coffee-current').textContent = `${Number(appState.activeBonuses.coffee || 0)} Birr`;
-            document.getElementById('adm-beer-current').textContent = `${Number(appState.activeBonuses.beer || 0)} Birr`;
-
-            const pDeps = appState.deposits.filter(d => d.status === 'pending').map(d => `
-                <div class="bg-tokyo-bg border border-white/10 rounded-2xl p-3 space-y-2 text-xs">
-                    <div class="flex justify-between font-black"><span class="text-white">DEP • ${d.name}</span><span class="text-green-400">+${d.amount}</span></div>
-                    <div class="text-[11px] text-gray-400">${d.method} • ${d.ref}</div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="adminApproveDeposit('${d.id}')" class="py-2 rounded-xl bg-green-600 text-white font-black text-[11px]">Approve</button>
-                        <button type="button" onclick="adminRejectDeposit('${d.id}')" class="py-2 rounded-xl bg-red-700 text-white font-black text-[11px]">Reject</button>
-                    </div>
-                </div>`);
-            const pWits = appState.withdrawals.filter(w => w.status === 'pending').map(w => `
-                <div class="bg-tokyo-bg border border-white/10 rounded-2xl p-3 space-y-2 text-xs">
-                    <div class="flex justify-between font-black"><span class="text-white">WIT • ${w.name}</span><span class="text-amber-400">-${w.amount}</span></div>
-                    <div class="text-[11px] text-gray-400">${w.method} • ${w.account}</div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="adminApproveWithdrawal('${w.id}')" class="py-2 rounded-xl bg-green-600 text-white font-black text-[11px]">Approve</button>
-                        <button type="button" onclick="adminRejectWithdrawal('${w.id}')" class="py-2 rounded-xl bg-red-700 text-white font-black text-[11px]">Reject</button>
-                    </div>
-                </div>`);
-            const all = [...pDeps, ...pWits];
-            document.getElementById('adm-payments-list').innerHTML = all.length ? all.join('') : '<p class="text-xs text-gray-500 text-center py-4">No pending requests.</p>';
-
-            const playersArr = Object.values(appState.players);
-            document.getElementById('adm-players-count').textContent = playersArr.length;
-            document.getElementById('adm-players-list').innerHTML = playersArr.length
-                ? playersArr.map(pl => `<div class="bg-tokyo-bg border border-white/10 rounded-xl p-2.5 flex justify-between text-xs"><div><p class="font-black text-white">${pl.name}</p><p class="text-[11px] text-gray-400">${pl.phone}</p></div><span class="font-black text-tokyo-red">${Number(pl.balance).toFixed(2)} Birr</span></div>`).join('')
-                : '<p class="text-xs text-gray-500 text-center py-4">No players yet.</p>';
-        }
-
-        // ---------- Leaderboard & Rules ----------
-        function renderLeaderboard() {
-            const list = Object.values(appState.players).sort((a, b) => (b.wins || 0) - (a.wins || 0) || (b.balance || 0) - (a.balance || 0));
-            document.getElementById('leaderboard-container').innerHTML = list.length
-                ? list.map((pl, idx) => `<div class="bg-tokyo-card border border-white/15 rounded-2xl p-3 flex items-center justify-between"><div class="flex items-center gap-3"><span class="w-7 h-7 rounded-full ${idx === 0 ? 'bg-tokyo-red text-white' : 'bg-tokyo-surface text-gray-300'} font-black text-xs flex items-center justify-center">#${idx + 1}</span><div><p class="text-xs font-black text-white">${pl.name}</p><p class="text-[10px] text-gray-400">Wins: ${pl.wins || 0}</p></div></div><span class="text-xs font-black text-tokyo-red">${Number(pl.balance).toFixed(2)} Birr</span></div>`).join('')
-                : '<p class="text-xs text-gray-500 text-center py-6">No players yet.</p>';
-        }
-        function openRulesModal() {
-            const draw = (id, fn) => {
-                let h = '';
-                for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) h += `<div class="aspect-square rounded-sm ${fn(r,c) ? 'bg-tokyo-red' : 'bg-tokyo-bg'}"></div>`;
-                document.getElementById(id).innerHTML = h;
-            };
-            draw('rule-h', r => r === 2);
-            draw('rule-v', (_, c) => c === 2);
-            draw('rule-d', (r, c) => r === c);
-            draw('rule-c', (r, c) => (r === 0 || r === 4) && (c === 0 || c === 4));
-            document.getElementById('rules-modal').classList.remove('hidden');
-        }
-        function closeRulesModal() { document.getElementById('rules-modal').classList.add('hidden'); }
-
-        // ---------- Language, Toast, Confetti ----------
-        function toggleLanguage() {
-            currentLang = currentLang === 'am' ? 'en' : 'am';
-            const label = currentLang === 'am' ? 'EN' : 'አማ';
-            document.getElementById('lang-toggle-btn').textContent = label;
-            document.getElementById('auth-lang-btn').textContent = label;
-            applyTranslations();
-        }
-        function applyTranslations() {
-            const dict = {
-                am: { authSubtitle:'ይመዝገቡ ወይም በስልክ ቁጥርዎ ይግቡ', tabRegister:'ምዝገባ (Register)', tabLogin:'መግቢያ (Login)', labelFullName:'ሙሉ ስም (Full Name)', labelPhone:'ስልክ ቁጥር (Phone Number)', btnRegister:'ተመዝግበህ ግባ (Register & Play)', btnLogin:'ግባ (Login)', welcomeBack:'እንኳን ደህና መጡ', btnLogout:'ውጣ', yourBalance:'ያለዎት ባላንስ', step1:'መወራረጃ ይምረጡ', step2:'እስከ 2 ካርድ', step3:'BINGO! ይበሉ', playBingoBtn:'Play Bingo (ጨዋታ ጀምር)', btnBack:'ተመለስ', selectBetTitle:'መወራረጃ ይምረጡ', pickUpToTwo:'እስከ 2 ካርቴላ ይምረጡ (1–200)', derashShort:'ደራሽ', calledShort:'የተጠሩ', transferTitle:'⇄ ገንዘብ ማስተላለፊያ', btnSendTransfer:'ላክ (Send)', leadersTitle:'🏆 መሪዎች ሰንጠረዥ', navWithdraw:'Withdraw', navDeposit:'Deposit', navTransfer:'Transfer', navLeaders:'Leaders', navRules:'Rules' },
-                en: { authSubtitle:'Register or sign in', tabRegister:'Register', tabLogin:'Login', labelFullName:'Full Name', labelPhone:'Phone Number', btnRegister:'Register & Play', btnLogin:'Login', welcomeBack:'Welcome back', btnLogout:'Logout', yourBalance:'YOUR BALANCE', step1:'Pick Stake', step2:'Up to 2 Cards', step3:'Call BINGO!', playBingoBtn:'Play Bingo', btnBack:'Back', selectBetTitle:'Select Bet Room', pickUpToTwo:'Pick up to 2 Cartelas (1–200)', derashShort:'PRIZE', calledShort:'CALLED', transferTitle:'⇄ P2P Transfer', btnSendTransfer:'Send', leadersTitle:'🏆 Leaderboard', navWithdraw:'Withdraw', navDeposit:'Deposit', navTransfer:'Transfer', navLeaders:'Leaders', navRules:'Rules' }
-            };
-            const map = dict[currentLang] || dict.am;
-            document.querySelectorAll('[data-i18n]').forEach(el => {
-                const k = el.getAttribute('data-i18n');
-                if (map[k]) el.textContent = map[k];
-            });
-        }
-        function showToast(msg, type = 'success') {
-            const box = document.createElement('div');
-            box.className = `${type === 'error' ? 'bg-red-700 border-red-400' : 'bg-tokyo-card border-tokyo-red'} border text-white text-xs font-black px-4 py-2.5 rounded-2xl shadow-xl animate-pop-in text-center`;
-            box.textContent = msg;
-            document.getElementById('toast-container').appendChild(box);
-            setTimeout(() => { box.style.opacity = '0'; box.style.transition = 'opacity 0.25s'; setTimeout(() => box.remove(), 250); }, 2500);
-        }
-        function launchConfetti() {
-            const canvas = document.getElementById('confetti-canvas');
-            const ctx = canvas.getContext('2d');
-            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-            const colors = ['#e11d48','#ffffff','#f59e0b','#22c55e'];
-            const pieces = Array.from({ length: 70 }, () => ({ x: Math.random()*canvas.width, y: Math.random()*-canvas.height, w: 6+Math.random()*6, h: 4+Math.random()*6, vy: 2+Math.random()*4, vx: (Math.random()-0.5)*3, color: colors[Math.floor(Math.random()*colors.length)] }));
-            let f = 0;
-            (function step() {
-                f++; ctx.clearRect(0,0,canvas.width,canvas.height);
-                pieces.forEach(p => { p.x += p.vx; p.y += p.vy; ctx.fillStyle = p.color; ctx.fillRect(p.x,p.y,p.w,p.h); });
-                if (f < 100) requestAnimationFrame(step); else ctx.clearRect(0,0,canvas.width,canvas.height);
-            })();
-        }
-        function refreshAllLiveUI() {
-            const p = getCurrentPlayer();
-            const bal = p ? Number(p.balance).toFixed(2) : '10.00';
-            document.getElementById('header-balance-display').textContent = bal;
-            document.getElementById('home-balance').textContent = bal;
-            document.getElementById('wallet-balance').textContent = `${bal} Birr`;
-            document.getElementById('transfer-balance').textContent = `${bal} Birr`;
-            if (p) {
-                document.getElementById('header-player-name').textContent = p.name;
-                document.getElementById('home-name').textContent = p.name;
-                document.getElementById('home-avatar').textContent = (p.name || 'P').charAt(0).toUpperCase();
-            }
-            const badges = [];
-            if (appState.activeBonuses.coffee > 0) badges.push(`<span class="px-2.5 py-1 rounded-full bg-amber-950 border border-amber-500/50 text-amber-300 text-[10px] font-black">☕ ቡና: +${appState.activeBonuses.coffee} Birr</span>`);
-            if (appState.activeBonuses.beer > 0) badges.push(`<span class="px-2.5 py-1 rounded-full bg-yellow-950 border border-yellow-500/50 text-yellow-300 text-[10px] font-black">🍺 ቢራ: +${appState.activeBonuses.beer} Birr</span>`);
-            const lobbyBonus = document.getElementById('lobby-bonus-badges');
-            lobbyBonus.classList.toggle('hidden', badges.length === 0);
-            lobbyBonus.innerHTML = badges.join('');
-
-            if (activeScreen === 'arena') { if (autoMark) autoDaub(); renderArena(); }
-        }
-
-        if (syncChannel) {
-            syncChannel.onmessage = (e) => {
-                if (e.data?.type === 'state_update' && e.data.state) {
-                    appState = Object.assign(getDefaultState(), e.data.state);
-                    refreshAllLiveUI();
-                }
-            };
-        }
-
-        window.addEventListener('DOMContentLoaded', () => {
-            const savedFb = localStorage.getItem('tokyo_bingo_fb_url');
-            if (savedFb) appState.firebaseUrl = savedFb;
-            applyTranslations();
-            refreshAllLiveUI();
-            startCloudSyncLoop();
-            navigateTo(getCurrentPlayer() ? 'home' : 'auth');
-            if (window.location.hash === '#admin' || new URLSearchParams(window.location.search).get('admin') === '1') {
-                openAdminPinModal();
-            }
+    async function dbPut(path, data) {
+      try {
+        await fetch(`${DB_URL}/${path}.json`, {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data)
         });
-    </script>
+      } catch (_) {}
+    }
+
+    function encodeKey(phone) { return encodeURIComponent(phone.replace(/[^0-9+]/g, "")); }
+
+    async function loginUser() {
+      const phone = document.getElementById("phoneInput").value.trim();
+      const pass = document.getElementById("passInput").value;
+      if (!phone || pass.length < 4) return showAlert("⚠️ ስልክ እና ቢያንስ 4 ቁምፊ ያለው ፓስወርድ ያስገቡ!");
+      const passHash = await hashPass(pass);
+      const key = encodeKey(phone);
+      const existing = await dbGet(`users/${key}`);
+      if (existing && existing.passHash && existing.passHash !== passHash) {
+        return showAlert("⚠️ የተሳሳተ ፓስወርድ! በሌላ ሰው አካውንት መግባት አይቻልም።");
+      }
+      const userRecord = existing || { phone, passHash, balance: 250 };
+      if (!existing) await dbPut(`users/${key}`, userRecord);
+      state.user = userRecord;
+      document.getElementById("authPanel").classList.add("hidden");
+      document.getElementById("gamePanel").classList.remove("hidden");
+      await syncRoom(true);
+      clearInterval(state.syncTimer);
+      state.syncTimer = setInterval(() => syncRoom(false), 2000);
+    }
+
+    async function syncRoom(initial) {
+      if (!state.user) return;
+      const room = (await dbGet("room")) || { roundId: 1, status: "lobby", called: [], owners: {}, winner: null };
+      const prevStatus = state.status;
+      state.roundId = room.roundId || 1;
+      state.status = room.status || "lobby";
+      state.called = Array.isArray(room.called) ? room.called : [];
+      state.owners = room.owners || {};
+      state.winner = room.winner || null;
+
+      state.myCartelas = Object.entries(state.owners)
+        .filter(([, owner]) => owner === state.user.phone)
+        .map(([id]) => Number(id));
+
+      for (const id of state.myCartelas) {
+        const autoMarks = CARTELA_TEMPLATES[id].filter(n => n === 0 || state.called.includes(n));
+        state.daubed[id] = Array.from(new Set([...(state.daubed[id] || [0]), ...autoMarks]));
+      }
+
+      if (state.status === "lobby") {
+        clearInterval(state.callerTimer); state.callerTimer = null; startLobbyCountdown();
+      } else if (state.status === "playing") {
+        clearInterval(state.lobbyTimer); state.lobbyTimer = null;
+        if (state.myCartelas.length > 0 && !state.callerTimer) startAutoCallerLoop(false);
+      } else if (state.status === "finished" && prevStatus !== "finished") {
+        clearInterval(state.callerTimer); state.callerTimer = null; triggerWinnerSequence(state.winner);
+      }
+
+      if (initial || prevStatus !== state.status) renderAll();
+      else { renderBoard(); renderCartelas(); }
+    }
+
+    function startLobbyCountdown() {
+      if (state.lobbyTimer) return;
+      state.lobbyTimer = setInterval(async () => {
+        if (state.status !== "lobby") return;
+        state.countdown -= 1;
+        document.getElementById("countdownVal").textContent = `${Math.max(0, state.countdown)}s`;
+        if (state.countdown <= 0) {
+          state.countdown = 40;
+          if (state.myCartelas.length > 0) await startMatch();
+        }
+      }, 1000);
+    }
+
+    function changeBet() { state.bet = Number(document.getElementById("betSelect").value) || 10; }
+
+    async function selectCartela(id) {
+      if (state.status === "playing") return showAlert("⚠️ ጨዋታው ተጀምሯል! አዲስ ካርቴላ መምረጥ አይቻልም፤ ማየት ብቻ ይቻላል።");
+      if (state.owners[id] && state.owners[id] !== state.user.phone) return showAlert(`⚠️ ካርቴላ #${id} በሌላ ተጫዋች ተይዟል።`);
+      if (state.myCartelas.includes(id)) return;
+      if ((state.user.balance || 0) < state.bet) return showAlert("⚠️ ቀሪ ሂሳብ በቂ አይደለም። Deposit ያድርጉ (ቢያንስ 50 Birr)።");
+
+      state.owners[id] = state.user.phone;
+      state.myCartelas.push(id);
+      state.daubed[id] = [0];
+      state.user.balance = Number(state.user.balance || 0) - state.bet;
+      await dbPut("room/owners", state.owners);
+      await dbPut(`users/${encodeKey(state.user.phone)}/balance`, state.user.balance);
+      renderAll();
+    }
+
+    async function startMatch() {
+      if (state.status === "playing") return;
+      if (state.myCartelas.length === 0) return showAlert("⚠️ መጀመሪያ ቢያንስ አንድ ካርቴላ ምረጥ።");
+      clearInterval(state.lobbyTimer); state.lobbyTimer = null;
+      state.status = "playing";
+      await dbPut("room/status", "playing");
+      renderAll();
+      startAutoCallerLoop(true);
+    }
+
+    function startAutoCallerLoop(callNow) {
+      clearInterval(state.callerTimer);
+      const step = async () => {
+        if (state.status !== "playing") return;
+        const pool = Array.from({ length: 75 }, (_, i) => i + 1).filter(n => !state.called.includes(n));
+        if (!pool.length) return;
+        const next = pool[Math.floor(Math.random() * pool.length)];
+        state.called.push(next);
+        await dbPut("room/called", state.called);
+        for (const id of state.myCartelas) {
+          if (CARTELA_TEMPLATES[id].includes(next)) {
+            state.daubed[id] = Array.from(new Set([...(state.daubed[id] || [0]), next]));
+          }
+        }
+        speakCall(next);
+        renderBoard();
+        renderCartelas();
+      };
+      if (callNow) step();
+      state.callerTimer = setInterval(step, state.callIntervalMs);
+    }
+
+    function hasBingo(id) {
+      const nums = CARTELA_TEMPLATES[id];
+      const marks = new Set(state.daubed[id] || [0]);
+      const lines = [
+        [0,1,2,3,4],[5,6,7,8,9],[10,11,12,13,14],[15,16,17,18,19],[20,21,22,23,24],
+        [0,5,10,15,20],[1,6,11,16,21],[2,7,12,17,22],[3,8,13,18,23],[4,9,14,19,24],
+        [0,6,12,18,24],[4,8,12,16,20]
+      ];
+      return lines.some(line => line.every(idx => marks.has(nums[idx])));
+    }
+
+    async function claimBingo(id) {
+      if (state.status !== "playing" || state.lockedCartelas[id]) return;
+      if (!hasBingo(id)) {
+        state.lockedCartelas[id] = true;
+        playTone("lock");
+        showAlert(`⚠️ ሳይዘጋ BINGO ስላለ ካርቴላ #${id} ታስሯል!`);
+        renderCartelas();
+        return;
+      }
+      clearInterval(state.callerTimer); state.callerTimer = null;
+      const prize = Math.max(state.bet * 2, 20);
+      state.user.balance = Number(state.user.balance || 0) + prize;
+      const winnerObj = { cardId: id, phone: state.user.phone, prize };
+      state.status = "finished"; state.winner = winnerObj;
+      await dbPut("room/status", "finished");
+      await dbPut("room/winner", winnerObj);
+      await dbPut(`users/${encodeKey(state.user.phone)}/balance`, state.user.balance);
+      playTone("win");
+      triggerWinnerSequence(winnerObj);
+      renderAll();
+    }
+
+    function triggerWinnerSequence(winnerObj) {
+      const modal = document.getElementById("winnerModal");
+      document.getElementById("winnerDetails").textContent = winnerObj
+        ? `አሸናፊ ካርቴላ #${winnerObj.cardId} • ${winnerObj.phone} (+${winnerObj.prize || 0} Birr)`
+        : "ጨዋታው አልቋል!";
+      const nums = CARTELA_TEMPLATES[winnerObj?.cardId] || CARTELA_TEMPLATES[9];
+      const marks = new Set(state.called);
+      document.getElementById("winnerGrid").innerHTML = nums
+        .map(n => `<div class="c-cell ${n === 0 ? "free" : marks.has(n) ? "daubed" : ""}">${n === 0 ? "★" : n}</div>`)
+        .join("");
+      modal.classList.remove("hidden");
+
+      let sec = 6;
+      const t = document.getElementById("winnerTimerText");
+      t.textContent = `በ ${sec} ሰከንድ ውስጥ አዲስ ዙር ይጀምራል...`;
+      clearInterval(state.winnerResetTimer);
+      state.winnerResetTimer = setInterval(async () => {
+        sec -= 1;
+        t.textContent = `በ ${Math.max(0, sec)} ሰከንድ ውስጥ አዲስ ዙር ይጀምራል...`;
+        if (sec <= 0) {
+          clearInterval(state.winnerResetTimer);
+          modal.classList.add("hidden");
+          await resetRound("auto");
+        }
+      }, 1000);
+    }
+
+    function leaveMatch() {
+      clearInterval(state.callerTimer); state.callerTimer = null;
+      showAlert("ወጥተሃል። ሲመለስ በራስህ ካርቴላ ላይ ትገባለህ።");
+    }
+
+    async function resetRound(reason) {
+      clearInterval(state.callerTimer); clearInterval(state.winnerResetTimer);
+      state.callerTimer = null; state.roundId += 1; state.status = "lobby";
+      state.called = []; state.owners = {}; state.myCartelas = [];
+      state.lockedCartelas = {}; state.daubed = {}; state.winner = null; state.countdown = 40;
+      document.getElementById("winnerModal").classList.add("hidden");
+      await dbPut("room", { roundId: state.roundId, status: "lobby", called: [], owners: {}, winner: null });
+      if (reason === "manual") showAlert(`Round #${state.roundId} እንደ አዲስ ተጀምሯል።`);
+      renderAll(); startLobbyCountdown();
+    }
+
+    function openWalletModal(mode) {
+      state.walletMode = mode;
+      document.getElementById("walletTitle").textContent = mode === "deposit" ? "Deposit (ቢያንስ 50 Birr)" : "Withdraw (ቢያንስ 150 Birr)";
+      document.getElementById("walletHint").textContent = mode === "deposit"
+        ? "ዲፖዚት በግዴታ ቢያንስ 50 Birr መሆን አለበት።"
+        : "ዊዝድሮ በግዴታ ቢያንስ 150 Birr መሆን አለበት።";
+      document.getElementById("walletAmount").value = "";
+      document.getElementById("walletRef").value = "";
+      document.getElementById("walletModal").classList.remove("hidden");
+    }
+    function closeWalletModal() { document.getElementById("walletModal").classList.add("hidden"); }
+
+    async function submitWallet() {
+      const amount = Number(document.getElementById("walletAmount").value);
+      const ref = document.getElementById("walletRef").value.trim();
+      if (state.walletMode === "deposit") {
+        if (!Number.isFinite(amount) || amount < MIN_DEPOSIT) return showAlert(`⚠️ ዲፖዚት ቢያንስ ${MIN_DEPOSIT} Birr መሆን አለበት!`);
+        state.user.balance = Number(state.user.balance || 0) + amount;
+        state.transactions.unshift({ type: "DEPOSIT", amount, ref, status: "APPROVED" });
+        await dbPut(`users/${encodeKey(state.user.phone)}/balance`, state.user.balance);
+        showAlert(`✅ +${amount.toFixed(2)} Birr ዲፖዚት ተቀባይነት አግኝቷል።`);
+      } else {
+        if (!Number.isFinite(amount) || amount < MIN_WITHDRAW) return showAlert(`⚠️ ዊዝድሮ ቢያንስ ${MIN_WITHDRAW} Birr መሆን አለበት!`);
+        if (amount > Number(state.user.balance || 0)) return showAlert("⚠️ ቀሪ ሂሳብ በቂ አይደለም።");
+        state.user.balance = Number(state.user.balance || 0) - amount;
+        state.transactions.unshift({ type: "WITHDRAW", amount, ref, status: "PENDING" });
+        await dbPut(`users/${encodeKey(state.user.phone)}/balance`, state.user.balance);
+        showAlert(`✅ ${amount.toFixed(2)} Birr የዊዝድሮ ጥያቄ ተልኳል (Pending)።`);
+      }
+      closeWalletModal(); renderAll();
+    }
+
+    function openAdmin() {
+      if (document.getElementById("adminCodeInput").value.trim() !== "**777#") return showAlert("⚠️ የአድሚን ኮድ **777# ያስገቡ።");
+      if (prompt("Admin PIN:") !== ADMIN_PIN) return showAlert("⚠️ የተሳሳተ PIN!");
+      document.getElementById("txLog").innerHTML = state.transactions.length
+        ? state.transactions.map(t => `<div>${t.type}: ${t.amount} Birr (${t.status}) - ${t.ref || "-"}</div>`).join("")
+        : "ምንም ግብይት የለም።";
+      document.getElementById("adminModal").classList.remove("hidden");
+    }
+    function closeAdmin() { document.getElementById("adminModal").classList.add("hidden"); }
+
+    function changeInterval() {
+      state.callIntervalMs = Number(document.getElementById("intervalSelect").value) || 3200;
+      if (state.status === "playing" && state.myCartelas.length > 0) startAutoCallerLoop(false);
+    }
+
+    function toggleAudio() {
+      state.audioEnabled = !state.audioEnabled;
+      document.getElementById("audioBtn").textContent = state.audioEnabled ? "🔊" : "🔇";
+    }
+
+    function speakCall(num) {
+      if (!state.audioEnabled || !("speechSynthesis" in window)) return;
+      const letter = num <= 15 ? "B" : num <= 30 ? "I" : num <= 45 ? "N" : num <= 60 ? "G" : "O";
+      const u = new SpeechSynthesisUtterance(`${letter} ${num}`);
+      u.lang = "en-US"; speechSynthesis.cancel(); speechSynthesis.speak(u);
+    }
+
+    function playTone(type) {
+      if (!state.audioEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = type === "win" ? [523.25, 659.25, 783.99, 1046.5] : [220, 165];
+        notes.forEach((f, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.connect(g); g.connect(ctx.destination);
+          o.frequency.value = f; g.gain.value = 0.12;
+          const s = ctx.currentTime + i * 0.11; o.start(s); o.stop(s + 0.18);
+        });
+      } catch (_) {}
+    }
+
+    function renderAll() {
+      if (!state.user) return;
+      document.getElementById("greetText").textContent = `ሰላም፡ ${state.user.phone}`;
+      document.getElementById("balanceText").textContent = `${Number(state.user.balance || 0).toFixed(2)} Birr`;
+      document.getElementById("roundNum").textContent = state.roundId;
+
+      const isSpectator = state.status === "playing" && state.myCartelas.length === 0;
+      const mb = document.getElementById("modeBanner");
+      if (isSpectator) {
+        mb.textContent = "👁️ ጨዋታው ተጀምሯል — ማየት ብቻ ይቻላል (ጨዋታው እስኪያልቅ መግባት አይቻልም)።";
+        mb.classList.remove("hidden");
+      } else { mb.classList.add("hidden"); }
+
+      document.getElementById("lobbyPanel").classList.toggle("hidden", state.status !== "lobby");
+      document.getElementById("startBtn").disabled = state.status !== "lobby" || state.myCartelas.length === 0;
+
+      const picker = document.getElementById("pickerGrid");
+      picker.innerHTML = Object.keys(CARTELA_TEMPLATES).map(id => {
+        const owner = state.owners[id];
+        const cls = owner === state.user.phone ? "mine" : owner ? "taken" : "";
+        return `<button class="picker-btn ${cls}" onclick="selectCartela(${id})">#${id}</button>`;
+      }).join("");
+
+      renderBoard(); renderCartelas();
+    }
+
+    function renderBoard() {
+      document.getElementById("lastCall").textContent = state.called[state.called.length - 1] ?? "--";
+      const board = document.getElementById("masterBoard");
+      let html = "";
+      for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 5; c++) {
+          const n = c * 15 + r + 1;
+          const called = state.called.includes(n);
+          html += `<div class="m-cell ${called ? "called" : ""}">${n}</div>`;
+        }
+      }
+      board.innerHTML = html;
+    }
+
+    function renderCartelas() {
+      const col = document.getElementById("cartelasCol");
+      if (state.myCartelas.length === 0) {
+        col.innerHTML = `<div class="cartela-card" style="text-align:center;color:var(--muted);font-size:12px;">ካርቴላ አልተመረጠም</div>`;
+        return;
+      }
+      col.innerHTML = state.myCartelas.map(id => {
+        const nums = CARTELA_TEMPLATES[id];
+        const marks = new Set(state.daubed[id] || [0]);
+        const locked = !!state.lockedCartelas[id];
+        return `
+          <div class="cartela-card">
+            <div class="cartela-head">
+              <span class="cartela-id">#${id}</span>
+              <span class="cartela-status">${locked ? "ታስሯል" : "ክፍት"}</span>
+            </div>
+            <div class="cartela-grid">
+              ${nums.map(n => `<div class="c-cell ${n === 0 ? "free" : marks.has(n) ? "daubed" : ""}">${n === 0 ? "★" : n}</div>`).join("")}
+            </div>
+            <button class="btn-bingo" ${locked || state.status !== "playing" ? "disabled" : ""} onclick="claimBingo(${id})">🏆 BINGO!</button>
+            ${locked ? `
+              <div class="locked-overlay">
+                <div class="lock-icon">🔒</div>
+                <div class="lock-title">ታስሯል (LOCKED)</div>
+                <div class="lock-sub">ሳይዘጋ BINGO ተብሏል</div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+  </script>
 </body>
 </html>
