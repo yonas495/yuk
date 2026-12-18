@@ -645,11 +645,11 @@
             return {
                 players: {},
                 rooms: {
-                    5:   { takenCards: [] },
-                    10:  { takenCards: [] },
-                    20:  { takenCards: [] },
-                    50:  { takenCards: [] },
-                    100: { takenCards: [] }
+                    5:   { takenCards: [], matchStatus: 'lobby', calledNumbers: [], roundId: 1, matchWinner: null },
+                    10:  { takenCards: [], matchStatus: 'lobby', calledNumbers: [], roundId: 1, matchWinner: null },
+                    20:  { takenCards: [], matchStatus: 'lobby', calledNumbers: [], roundId: 1, matchWinner: null },
+                    50:  { takenCards: [], matchStatus: 'lobby', calledNumbers: [], roundId: 1, matchWinner: null },
+                    100: { takenCards: [], matchStatus: 'lobby', calledNumbers: [], roundId: 1, matchWinner: null }
                 },
                 calledNumbers: [],
                 roundId: 1,
@@ -743,8 +743,9 @@
                     merged.activeBonuses = Object.assign({}, getDefaultState().activeBonuses, remote.activeBonuses || {});
                     appState = merged;
                     appState.firebaseUrl = fbUrl;
-                    const prevStatus = appState.matchStatus || 'lobby';
-                    const prevRound = appState.roundId || 1;
+                    const prevRoom = appState.rooms?.[activeStake] || {};
+                    const prevStatus = prevRoom.matchStatus || appState.matchStatus || 'lobby';
+                    const prevRound = prevRoom.roundId || appState.roundId || 1;
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
                     syncRemoteMatchState(prevStatus, prevRound);
                     refreshAllLiveUI();
@@ -819,6 +820,25 @@
             if (!appState.roundId) appState.roundId = 1;
             if (!appState.matchStatus) appState.matchStatus = 'lobby';
             if (!appState.roomOwners || typeof appState.roomOwners !== 'object') appState.roomOwners = {};
+            [5, 10, 20, 50, 100].forEach(stake => {
+                if (!appState.rooms[stake]) {
+                    appState.rooms[stake] = { takenCards: [], matchStatus: 'lobby', calledNumbers: [], roundId: 1, matchWinner: null };
+                }
+                const r = appState.rooms[stake];
+                if (!Array.isArray(r.takenCards)) r.takenCards = [];
+                if (!r.matchStatus) r.matchStatus = 'lobby';
+                if (!Array.isArray(r.calledNumbers)) r.calledNumbers = [];
+                if (!r.roundId) r.roundId = 1;
+            });
+        }
+
+        function getRoomState(stake = activeStake) {
+            ensureMatchMeta();
+            return appState.rooms[stake] || { takenCards: [], matchStatus: 'lobby', calledNumbers: [], roundId: 1, matchWinner: null };
+        }
+
+        function getRoomMatchStatus(stake = activeStake) {
+            return getRoomState(stake).matchStatus || 'lobby';
         }
 
         function getPlayerCardsInRoom(stake, phone) {
@@ -834,7 +854,7 @@
             ensureMatchMeta();
             const p = getCurrentPlayer();
             if (!p) return false;
-            if (appState.matchStatus !== 'playing') return false;
+            if (getRoomMatchStatus(activeStake) !== 'playing') return false;
             const myCards = getPlayerCardsInRoom(activeStake, p.phone);
             return myCards.length === 0 && activeCartelas.length === 0;
         }
@@ -865,7 +885,9 @@
             const p = getCurrentPlayer();
             if (!p) return;
 
-            if (appState.roundId !== prevRound && appState.matchStatus === 'lobby') {
+            const room = getRoomState(activeStake);
+            const roomStatus = room.matchStatus || 'lobby';
+            if ((room.roundId || 1) !== prevRound && roomStatus === 'lobby') {
                 activeCartelas = [];
                 selectedCards = [];
                 if (!document.getElementById('winner-modal').classList.contains('hidden')) {
@@ -874,7 +896,7 @@
                 if (activeScreen === 'arena') navigateTo('bet-select');
             }
 
-            if (appState.matchStatus === 'playing') {
+            if (roomStatus === 'playing') {
                 const owned = getPlayerCardsInRoom(activeStake, p.phone);
                 if (owned.length > 0 && activeCartelas.length === 0) {
                     restorePlayerCartelasIfOwned();
@@ -885,15 +907,14 @@
                 if (owned.length > 0 && !autoCallTimer) {
                     adminStartAutoCall(5000);
                 }
-            } else if (appState.matchStatus === 'finished' && prevStatus !== 'finished') {
+            } else if (roomStatus === 'finished' && prevStatus !== 'finished') {
                 stopAutoCall();
-                const w = appState.matchWinner;
+                const w = room.matchWinner || appState.matchWinner;
                 if (w && document.getElementById('winner-modal').classList.contains('hidden')) {
                     showWinnerModalFromRemote(w);
                 }
             }
         }
-
 
         function applyResultModalBanner(winnerObj) {
             const p = getCurrentPlayer();
@@ -1051,14 +1072,23 @@
         function renderBetRooms() {
             const stakes = [5, 10, 20, 50, 100];
             document.getElementById('bet-rooms-container').innerHTML = stakes.map(stake => {
-                const takenCount = (appState.rooms[stake]?.takenCards || []).length;
+                const room = getRoomState(stake);
+                const takenCount = (room.takenCards || []).length;
+                const isPlaying = room.matchStatus === 'playing';
+                const statusBadge = isPlaying
+                    ? '<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black">LIVE (ጀምሯል)</span>'
+                    : '<span class="px-2 py-0.5 rounded-full bg-emerald-700 text-emerald-100 text-[10px] font-black">LOBBY (ክፍት)</span>';
+                const btnLabel = isPlaying ? 'ተመልከት (Watch) 👁️' : 'ግባ (Join) →';
                 return `
-                    <button type="button" onclick="selectStakeRoom(${stake})" class="w-full bg-tokyo-card hover:bg-tokyo-surface border border-white/15 hover:border-tokyo-red rounded-2xl p-4 flex items-center justify-between active:scale-[0.99] transition">
-                        <div class="text-left">
-                            <span class="text-lg font-black text-white block">${stake} Birr</span>
-                            <span class="text-[11px] text-gray-400">${takenCount} / 200 ካርቴላ ተይዟል</span>
+                    <button type="button" onclick="selectStakeRoom(${stake})" class="w-full bg-tokyo-card hover:bg-tokyo-surface border ${isPlaying ? 'border-rose-500/50' : 'border-white/15'} hover:border-tokyo-red rounded-2xl p-4 flex items-center justify-between active:scale-[0.99] transition">
+                        <div class="text-left space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="text-lg font-black text-white">${stake} Birr</span>
+                                ${statusBadge}
+                            </div>
+                            <span class="text-[11px] text-gray-400 block">${takenCount} / 200 ካርቴላ ተይዟል</span>
                         </div>
-                        <span class="px-4 py-2 rounded-xl bg-tokyo-red text-white font-black text-xs">ግባ (Join) →</span>
+                        <span class="px-4 py-2 rounded-xl ${isPlaying ? 'bg-sky-700' : 'bg-tokyo-red'} text-white font-black text-xs">${btnLabel}</span>
                     </button>
                 `;
             }).join('');
@@ -1075,11 +1105,11 @@
                 showToast('የያዝከው ካርቴላ ተመልሷል!', 'success');
                 return;
             }
-            if (appState.matchStatus === 'playing') {
+            if (getRoomMatchStatus(stake) === 'playing') {
                 selectedCards = [];
                 activeCartelas = [];
                 navigateTo('arena');
-                showToast('ጨዋታው ተጀምሯል — ማየት ብቻ ይቻላል!', 'error');
+                showToast(`${stake} Birr ጨዋታ ተጀምሯል — ማየት ብቻ ይቻላል!`, 'error');
                 return;
             }
             selectedCards = [];
@@ -1096,7 +1126,7 @@
             ensureMatchMeta();
             const p = getCurrentPlayer();
             const roomOwnerMap = appState.roomOwners[activeStake] || {};
-            const matchLocked = appState.matchStatus === 'playing';
+            const matchLocked = getRoomMatchStatus(activeStake) === 'playing';
             for (let n = 1; n <= 200; n++) {
                 const ownerPhone = roomOwnerMap[n];
                 const isMine = p && ownerPhone === p.phone;
@@ -1218,6 +1248,9 @@
             selectedCards.slice(0, 2).forEach(cardNum => {
                 appState.roomOwners[activeStake][cardNum] = p.phone;
             });
+            const room = getRoomState(activeStake);
+            room.matchStatus = 'playing';
+            room.matchWinner = null;
             appState.matchStatus = 'playing';
             appState.matchWinner = null;
 
@@ -1296,8 +1329,10 @@
                     p.wins = (p.wins || 0) + 1;
                 }
                 appState.systemProfit = (appState.systemProfit || 0) + commission;
+                const room = getRoomState(activeStake);
+                room.matchStatus = 'finished';
                 appState.matchStatus = 'finished';
-                appState.matchWinner = {
+                room.matchWinner = {
                     cardNum: cObj.cardNum,
                     phone: p ? p.phone : '',
                     name: p ? p.name : 'Winner',
@@ -1336,7 +1371,6 @@
                 return;
             }
 
-            // False BINGO: lock this cartela for the rest of the round
             cObj.lockedForGame = true;
             playTone('error');
             showToast(`⚠️ ሳይዘጋ BINGO ስላለ ካርቴላ #${cObj.cardNum} ታስሯል!`, 'error');
@@ -1364,12 +1398,16 @@
             document.getElementById('winner-modal').classList.add('hidden');
             stopAutoCall();
             ensureMatchMeta();
+            const room = getRoomState(activeStake);
+            room.calledNumbers = [];
+            room.matchStatus = 'lobby';
+            room.matchWinner = null;
+            room.roundId = (Number(room.roundId) || 1) + 1;
+            room.takenCards = [];
+            if (appState.roomOwners) delete appState.roomOwners[activeStake];
             appState.calledNumbers = [];
             appState.matchStatus = 'lobby';
             appState.matchWinner = null;
-            appState.roundId = (Number(appState.roundId) || 1) + 1;
-            Object.keys(appState.rooms).forEach(k => { appState.rooms[k].takenCards = []; });
-            appState.roomOwners = {};
             activeCartelas = [];
             selectedCards = [];
             saveAppState();
