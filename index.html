@@ -1183,7 +1183,51 @@
             }).join('');
 
             renderArenaPlayerCards();
-            renderArenaBingoButtons();
+        }
+
+        function autoDaub() {
+            const calledSet = new Set(appState.calledNumbers);
+            activeCartelas.forEach(cObj => {
+                if (cObj.lockedForGame) return;
+                for (let r = 0; r < 5; r++) {
+                    for (let c = 0; c < 5; c++) {
+                        const cell = cObj.matrix[r][c];
+                        if (cell.val !== 'FREE' && calledSet.has(cell.val)) {
+                            cell.marked = true;
+                        }
+                    }
+                }
+            });
+        }
+
+        function manualDaub(cardIdx, r, c) {
+            const cObj = activeCartelas[cardIdx];
+            if (!cObj || cObj.lockedForGame) return;
+            const cell = cObj.matrix[r]?.[c];
+            if (!cell || cell.val === 'FREE') return;
+            const calledSet = new Set(appState.calledNumbers);
+            if (!calledSet.has(cell.val)) {
+                return showToast(`ቁጥር ${cell.val} ገና አልተጠራም!`, 'error');
+            }
+            cell.marked = !cell.marked;
+            playTone('call');
+            renderArenaPlayerCards();
+        }
+
+        function checkWin(matrix) {
+            if (!matrix || matrix.length !== 5) return null;
+            for (let r = 0; r < 5; r++) {
+                if (matrix[r].every(cell => cell.marked)) return 'አግድም (Horizontal)';
+            }
+            for (let c = 0; c < 5; c++) {
+                if ([0, 1, 2, 3, 4].every(r => matrix[r][c].marked)) return 'ቀጥታ (Vertical)';
+            }
+            if ([0, 1, 2, 3, 4].every(i => matrix[i][i].marked)) return 'ሰያፍ (Diagonal)';
+            if ([0, 1, 2, 3, 4].every(i => matrix[i][4 - i].marked)) return 'ሰያፍ (Diagonal)';
+            if (matrix[0][0].marked && matrix[0][4].marked && matrix[4][0].marked && matrix[4][4].marked) {
+                return '4 ማዕዘን (4 Corners)';
+            }
+            return null;
         }
 
         function renderArenaPlayerCards() {
