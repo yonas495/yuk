@@ -1,4 +1,4 @@
-!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="am" class="dark">
 <head>
     <meta charset="UTF-8">
@@ -1074,116 +1074,22 @@
             navigateTo('arena');
             if (autoMark) autoDaub();
             renderArena();
-        }
 
-        function manualDaub(cardIdx, r, c) {
-            const cObj = activeCartelas[cardIdx];
-            if (!cObj || cObj.lockedForGame) return;
-            const cell = cObj.matrix[r]?.[c];
-            if (!cell || cell.val === 'FREE') return;
-            const calledSet = new Set(appState.calledNumbers);
-            if (!calledSet.has(cell.val)) {
-                playTone('error');
-                return showToast(`${cell.val} ገና አልተጠራም!`, 'error');
+            // Start automatic number calling (every 3 seconds) if not already running
+            if (!autoCallTimer) {
+                adminStartAutoCall(3000);
             }
-            cell.marked = !cell.marked;
-            playTone('call');
-            renderArenaPlayerCards();
-        }
-
-        function autoDaub() {
-            const calledSet = new Set(appState.calledNumbers);
-            activeCartelas.forEach(cObj => {
-                if (!cObj?.matrix) return;
-                for (let r = 0; r < 5; r++) {
-                    for (let c = 0; c < 5; c++) {
-                        const cell = cObj.matrix[r][c];
-                        if (cell.val === 'FREE' || calledSet.has(cell.val)) {
-                            cell.marked = true;
-                        }
-                    }
-                }
-            });
-        }
-
-        function checkWin(matrix) {
-            if (!Array.isArray(matrix) || matrix.length !== 5) return null;
-            const isMarked = (r, c) => !!(matrix[r]?.[c]?.marked || matrix[r]?.[c]?.val === 'FREE');
-
-            for (let r = 0; r < 5; r++) {
-                if ([0, 1, 2, 3, 4].every(c => isMarked(r, c))) {
-                    return `Row ${r + 1}`;
-                }
-            }
-            const letters = ['B', 'I', 'N', 'G', 'O'];
-            for (let c = 0; c < 5; c++) {
-                if ([0, 1, 2, 3, 4].every(r => isMarked(r, c))) {
-                    return `Column ${letters[c]}`;
-                }
-            }
-            if ([0, 1, 2, 3, 4].every(i => isMarked(i, i))) {
-                return 'Diagonal (\\)';
-            }
-            if ([0, 1, 2, 3, 4].every(i => isMarked(i, 4 - i))) {
-                return 'Diagonal (/)';
-            }
-            if (isMarked(0, 0) && isMarked(0, 4) && isMarked(4, 0) && isMarked(4, 4)) {
-                return '4 Corners';
-            }
-            return null;
         }
 
         function leaveArena() {
+            stopAutoCall();
             activeCartelas = [];
             selectedCards = [];
             navigateTo('bet-select');
         }
 
-        function renderArenaBingoButtons() {
-            const wrap = document.getElementById('arena-bingo-buttons');
-            if (!wrap) return;
-            if (!activeCartelas.length) {
-                wrap.innerHTML = '';
-                return;
-            }
-            if (activeCartelas.length === 1) {
-                const cObj = activeCartelas[0];
-                const isLocked = !!cObj.lockedForGame;
-                wrap.innerHTML = isLocked
-                    ? `
-                        <button type="button" disabled class="w-full py-3.5 rounded-2xl bg-neutral-800 text-amber-300 font-black text-sm tracking-wider border border-amber-500/40 cursor-not-allowed">
-                            🔒 ታስሯል (#${cObj.cardNum})
-                        </button>
-                    `
-                    : `
-                        <button type="button" onclick="claimBingoForCard(0)" class="claim-bingo-btn w-full py-3.5 rounded-2xl bg-tokyo-red text-white font-black text-base tracking-wider shadow-[0_0_20px_rgba(225,29,72,0.65)] border border-white/25 animate-pulse-red active:scale-95 transition">
-                            🏆 ቢንጎ (#${cObj.cardNum})
-                        </button>
-                    `;
-            } else {
-                wrap.innerHTML = activeCartelas.map((cObj, idx) => {
-                    const isLocked = !!cObj.lockedForGame;
-                    if (isLocked) {
-                        return `
-                            <button type="button" disabled class="flex-1 py-3.5 px-2 rounded-2xl bg-neutral-800 text-amber-300 font-black text-xs tracking-wide border border-amber-500/40 cursor-not-allowed">
-                                🔒 #${idx + 1} (${cObj.cardNum})
-                            </button>
-                        `;
-                    }
-                    return `
-                        <button type="button" onclick="claimBingoForCard(${idx})" class="claim-bingo-btn flex-1 py-3.5 px-2 rounded-2xl bg-tokyo-red text-white font-black text-xs sm:text-sm tracking-wide shadow-[0_0_18px_rgba(225,29,72,0.6)] border border-white/25 animate-pulse-red active:scale-95 transition">
-                            🏆 ቢንጎ #${idx + 1} (${cObj.cardNum})
-                        </button>
-                    `;
-                }).join('');
-            }
-        }
-
-        function claimBingoForCard(cardIdx = 0) {
+        function claimBingoForCard(cardIdx) {
             const now = Date.now();
-            if (now - lastFalseBingoTime < 2500) {
-                return showToast('እባክዎ 2 ሰከንድ ይጠብቁ!', 'error');
-            }
             const cObj = activeCartelas[cardIdx];
             if (!cObj) return;
             if (cObj.lockedForGame) {
@@ -1192,6 +1098,7 @@
 
             const pat = checkWin(cObj.matrix);
             if (pat) {
+                stopAutoCall();
                 const { derash, commission } = calculateDerash(activeStake);
                 const totalBonus = (Number(appState.activeBonuses.coffee) || 0) + (Number(appState.activeBonuses.beer) || 0);
                 const totalWon = derash + totalBonus;
@@ -1202,12 +1109,23 @@
                     recordPlayerActivity(p.phone, `🏆 BINGO Card #${cObj.cardNum} (${pat}) +${totalWon.toFixed(2)} Birr`);
                 }
                 appState.systemProfit = (appState.systemProfit || 0) + commission;
-                cObj.lockedForGame = true;
 
                 saveAppState();
                 playTone('win');
                 launchConfetti();
-                showToast(`⚠️ ሳይዘጋ BINGO ስላለ ካርቴላ #${cObj.cardNum} ታስሯል! (+${totalWon.toFixed(2)} Birr)`, 'success');
+
+                document.getElementById('win-pattern').textContent = pat;
+                document.getElementById('win-card').textContent = cObj.cardNum;
+                document.getElementById('win-derash').textContent = derash.toFixed(2);
+                const bonusRow = document.getElementById('win-bonus-row');
+                if (totalBonus > 0) {
+                    bonusRow.classList.remove('hidden');
+                    document.getElementById('win-bonus').textContent = totalBonus.toFixed(2);
+                } else {
+                    bonusRow.classList.add('hidden');
+                }
+                document.getElementById('winner-modal').classList.remove('hidden');
+
                 renderArena();
                 refreshAllLiveUI();
                 return;
@@ -1215,14 +1133,9 @@
 
             playTone('error');
             lastFalseBingoTime = now;
-            const btns = document.querySelectorAll('.claim-bingo-btn');
-            const targetBtn = btns[cardIdx] || btns[0];
-            if (targetBtn) {
-                targetBtn.classList.remove('animate-shake');
-                void targetBtn.offsetWidth;
-                targetBtn.classList.add('animate-shake');
-            }
-            showToast(`ካርቴላ #${cObj.cardNum} ገና መስመር አልዘጋም!`, 'error');
+            cObj.lockedForGame = true;
+            showToast(`⚠️ ሳይዘጋ BINGO ስላለ ካርቴላ #${cObj.cardNum} ታስሯል!`, 'error');
+            renderArena();
         }
 
         function closeWinnerModal() {
